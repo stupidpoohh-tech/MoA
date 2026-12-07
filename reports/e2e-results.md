@@ -17,6 +17,8 @@
 | 백업 내보내기 → 초기화 → 가져오기(덮어쓰기 없이 병합) | 통과 |  |
 | 창고 삭제 | 통과 |  |
 | 반응형 360/390/430/768/1440px × 10개 화면: 가로 스크롤·글자 잘림 없음 | 통과 |  |
+| 필수 화면 14개 × 5개 크기 캡처 | 통과 | docs/screenshots/after/ |
+| 첫 화면 발견성: 홈(검색·핵심 2·보조 2), 결과(조건·보기·필터), 찾기 CTA, 상세 하단 버튼, 촬영, 창고, 기록 | 통과 |  |
 | 페이지 스크립트 오류 없음 | 통과 |  |
 
 ## 반응형 세부
@@ -73,5 +75,85 @@
 | 1440 | `/moa` | 1440 | 0 | 통과 |
 | 1440 | `/inventory` | 1440 | 0 | 통과 |
 | 1440 | `/verify` | 1440 | 0 | 통과 |
+
+## 첫 화면 발견성 세부
+
+| 크기 | 화면 | 요소 | 개수 | 첫 화면 안(하단 메뉴와 겹치지 않음) |
+|---|---|---|---|---|
+| 360×800 | 01-home-new | `.search-input input` | 1 | 예 |
+| 360×800 | 01-home-new | `.hero-card` | 2 | 예 |
+| 360×800 | 01-home-new | `.tile` | 2 | 예 |
+| 360×800 | 03-find | `.bottom-actions .btn` | 1 | 예 |
+| 360×800 | 04-results | `.cond-btn` | 2 | 예 |
+| 360×800 | 04-results | `.toolbar .seg` | 1 | 예 |
+| 360×800 | 04-results | `.filter-btn` | 1 | 예 |
+| 360×800 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 360×800 | 05-detail | `.core-kv .kv` | 4 | 예 |
+| 360×800 | 08-scan | `.camera-box` | 1 | 예 |
+| 360×800 | 08-scan | `.btn-primary` | 1 | 예 |
+| 360×800 | 10-inventory | `.stats` | 1 | 예 |
+| 360×800 | 10-inventory | `.seg` | 1 | 예 |
+| 360×800 | 11-records-list | `.filter-btn` | 1 | 예 |
+| 360×800 | 11-records-list | `.topbar .btn` | 1 | 예 |
+| 390×844 | 01-home-new | `.search-input input` | 1 | 예 |
+| 390×844 | 01-home-new | `.hero-card` | 2 | 예 |
+| 390×844 | 01-home-new | `.tile` | 2 | 예 |
+| 390×844 | 03-find | `.bottom-actions .btn` | 1 | 예 |
+| 390×844 | 04-results | `.cond-btn` | 2 | 예 |
+| 390×844 | 04-results | `.toolbar .seg` | 1 | 예 |
+| 390×844 | 04-results | `.filter-btn` | 1 | 예 |
+| 390×844 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 390×844 | 05-detail | `.core-kv .kv` | 4 | 예 |
+| 390×844 | 08-scan | `.camera-box` | 1 | 예 |
+| 390×844 | 08-scan | `.btn-primary` | 1 | 예 |
+| 390×844 | 10-inventory | `.stats` | 1 | 예 |
+| 390×844 | 10-inventory | `.seg` | 1 | 예 |
+| 390×844 | 11-records-list | `.filter-btn` | 1 | 예 |
+| 390×844 | 11-records-list | `.topbar .btn` | 1 | 예 |
+| 430×932 | 01-home-new | `.search-input input` | 1 | 예 |
+| 430×932 | 01-home-new | `.hero-card` | 2 | 예 |
+| 430×932 | 01-home-new | `.tile` | 2 | 예 |
+| 430×932 | 03-find | `.bottom-actions .btn` | 1 | 예 |
+| 430×932 | 04-results | `.cond-btn` | 2 | 예 |
+| 430×932 | 04-results | `.toolbar .seg` | 1 | 예 |
+| 430×932 | 04-results | `.filter-btn` | 1 | 예 |
+| 430×932 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 430×932 | 05-detail | `.core-kv .kv` | 4 | 예 |
+| 430×932 | 08-scan | `.camera-box` | 1 | 예 |
+| 430×932 | 08-scan | `.btn-primary` | 1 | 예 |
+| 430×932 | 10-inventory | `.stats` | 1 | 예 |
+| 430×932 | 10-inventory | `.seg` | 1 | 예 |
+| 430×932 | 11-records-list | `.filter-btn` | 1 | 예 |
+| 430×932 | 11-records-list | `.topbar .btn` | 1 | 예 |
+| 768×1024 | 01-home-new | `.search-input input` | 1 | 예 |
+| 768×1024 | 01-home-new | `.hero-card` | 2 | 예 |
+| 768×1024 | 01-home-new | `.tile` | 2 | 예 |
+| 768×1024 | 03-find | `.bottom-actions .btn` | 1 | 예 |
+| 768×1024 | 04-results | `.cond-btn` | 2 | 예 |
+| 768×1024 | 04-results | `.toolbar .seg` | 1 | 예 |
+| 768×1024 | 04-results | `.filter-btn` | 1 | 예 |
+| 768×1024 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 768×1024 | 05-detail | `.core-kv .kv` | 4 | 예 |
+| 768×1024 | 08-scan | `.camera-box` | 1 | 예 |
+| 768×1024 | 08-scan | `.btn-primary` | 1 | 예 |
+| 768×1024 | 10-inventory | `.stats` | 1 | 예 |
+| 768×1024 | 10-inventory | `.seg` | 1 | 예 |
+| 768×1024 | 11-records-list | `.filter-btn` | 1 | 예 |
+| 768×1024 | 11-records-list | `.topbar .btn` | 1 | 예 |
+| 1440×900 | 01-home-new | `.search-input input` | 1 | 예 |
+| 1440×900 | 01-home-new | `.hero-card` | 2 | 예 |
+| 1440×900 | 01-home-new | `.tile` | 2 | 예 |
+| 1440×900 | 03-find | `.bottom-actions .btn` | 1 | 예 |
+| 1440×900 | 04-results | `.cond-btn` | 2 | 예 |
+| 1440×900 | 04-results | `.toolbar .seg` | 1 | 예 |
+| 1440×900 | 04-results | `aside .filter-group` | 3 | 예 |
+| 1440×900 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 1440×900 | 05-detail | `.core-kv .kv` | 4 | 예 |
+| 1440×900 | 08-scan | `.camera-box` | 1 | 예 |
+| 1440×900 | 08-scan | `.btn-primary` | 1 | 예 |
+| 1440×900 | 10-inventory | `.stats` | 1 | 예 |
+| 1440×900 | 10-inventory | `.seg` | 1 | 예 |
+| 1440×900 | 11-records-list | `.filter-btn` | 1 | 예 |
+| 1440×900 | 11-records-list | `.topbar .btn` | 1 | 예 |
 
 포장지 인식 점검에는 상표명·품목명·등록번호를 글자로 렌더링한 시험용 이미지를 사용했습니다(실제 포장지 사진 아님).

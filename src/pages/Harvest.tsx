@@ -1,15 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Pencil } from 'lucide-react';
+import { CalendarDays, TriangleAlert } from 'lucide-react';
 import { registrationsFor } from '../data/repo';
 import { evaluateHarvest, harvestLabel, type HarvestStatus } from '../logic/harvest';
-import { todayISO } from '../logic/dates';
+import { diffDays, formatKo, todayISO } from '../logic/dates';
 import { DateSelector } from '../components/DateSelector';
 import { HarvestLine } from '../components/harvest';
-import { ProductCard } from '../components/product';
-import { EmptyState, FilterChip, Section, TopBar, WarningNotice } from '../components/ui';
+import { CropPic, ProductRow } from '../components/product';
+import { EmptyState, TopBar } from '../components/ui';
 import { qs, useOwned, useQueryState } from '../hooks';
 import { store, useUserData } from '../store/useStore';
-import { CalendarDays } from 'lucide-react';
 
 const ORDER: HarvestStatus[] = ['ok', 'check', 'no'];
 
@@ -30,51 +29,63 @@ export default function Harvest() {
   return (
     <>
       <TopBar title="수확 날짜에 맞춰 찾기" />
-      <div className="page" style={{ paddingTop: 16 }}>
-        <p className="muted" style={{ marginTop: 0 }}>농약마다 <b style={{ color: 'var(--text)' }}>수확 며칠 전까지</b> 쓸 수 있는지 정해져 있습니다. 수확 날짜를 알려주시면 오늘 뿌린다고 가정하고 일수 조건을 확인해 드립니다.</p>
-
-        <div className="step-label" style={{ marginTop: 8 }}><b>1</b>작물·방제대상</div>
+      <div className="page narrow">
         {crop && target ? (
-          <div className="context-bar" style={{ marginTop: 10 }}>
-            <div className="what"><b>{crop} · {target}</b></div>
-            <Link className="btn btn-secondary btn-sm" to={`/find${qs({ crop, target, next: 'harvest' })}`}><Pencil size={16} />변경</Link>
+          <div className="cond">
+            <span className="pic"><CropPic name={crop} size={24} /></span>
+            <span className="what"><b>{crop} · {target}</b><span>작물·병해충</span></span>
+            <Link className="btn btn-secondary btn-sm" to={`/find${qs({ crop, target, next: 'harvest', harvest: valid })}`}>변경</Link>
           </div>
         ) : (
-          <Link className="btn btn-primary btn-block" style={{ marginTop: 10 }} to={`/find${qs({ next: 'harvest' })}`}>작물·방제대상 고르기</Link>
+          <div style={{ paddingTop: 16 }}>
+            <h2 className="question">어떤 작물에 어떤 병해충이 발생했나요?</h2>
+            <Link className="btn btn-primary btn-block" to={`/find${qs({ next: 'harvest', harvest: valid })}`}>작물·병해충 고르기</Link>
+          </div>
         )}
 
-        <div className="step-label" style={{ marginTop: 24 }}><b>2</b>수확 예정일</div>
-        <div className="card" style={{ marginTop: 10 }}>
+        <section className="section" style={{ marginTop: 20 }}>
+          <h2 className="question">수확까지 며칠 남았나요?</h2>
+          {valid && (
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, margin: '0 0 12px' }}>
+              <span className="num" style={{ fontSize: 44, fontWeight: 800, color: 'var(--primary-dark)', lineHeight: 1 }}>D-{diffDays(today, valid)}</span>
+              <span className="muted">{formatKo(valid, true)} 수확</span>
+            </div>
+          )}
           <DateSelector value={valid} onChange={(iso) => { set({ harvest: iso }); if (iso) store.setPrefs({ harvestDate: iso }); }} />
-        </div>
+        </section>
 
         {crop && target && valid && (
           <>
-            <div className="chips" style={{ marginTop: 20 }}>
-              <FilterChip pressed={!only} onClick={() => set({ only: null })}>전체 {items.length}</FilterChip>
+            <div className="chips" style={{ marginTop: 24 }} aria-label="결과 거르기">
+              <button type="button" className="chip" aria-pressed={!only} onClick={() => set({ only: null })}>전체 {items.length}</button>
               {ORDER.map((s) => {
                 const n = items.filter((x) => x.h.status === s).length;
-                return <FilterChip key={s} pressed={only === s} onClick={() => set({ only: only === s ? null : s })}>{harvestLabel[s]} {n}</FilterChip>;
+                return <button key={s} type="button" className="chip" aria-pressed={only === s} onClick={() => set({ only: only === s ? null : s })}>{s === 'ok' ? '충족' : s === 'no' ? '미충족' : '확인 필요'} {n}</button>;
               })}
             </div>
             {ORDER.filter((s) => !only || only === s).map((s) => {
               const list = items.filter((x) => x.h.status === s);
               if (!list.length) return null;
               return (
-                <Section key={s} title={`${harvestLabel[s]} (${list.length})`}>
-                  <div className="list">
+                <section key={s} className="section" style={{ marginTop: 22 }}>
+                  <h2 className="h-sub">{harvestLabel[s]} <span className="muted num">{list.length}</span></h2>
+                  <div className="divided" style={{ marginTop: 6 }}>
                     {list.map(({ product, reg, h }) => (
-                      <ProductCard key={reg.id} product={product} reg={reg} owned={owned(product.id)} to={`/product/${encodeURIComponent(product.id)}${ctx}`}
-                        footer={<div style={{ borderTop: '1px solid var(--border)', paddingTop: 10 }}><HarvestLine r={h} /></div>} />
+                      <ProductRow key={reg.id} product={product} reg={reg} owned={owned(product.id)} to={`/product/${encodeURIComponent(product.id)}${ctx}`}
+                        extra={<HarvestLine r={h} />} />
                     ))}
                   </div>
-                </Section>
+                </section>
               );
             })}
-            {items.length === 0 && <div style={{ marginTop: 16 }}><EmptyState icon={<CalendarDays size={26} />} title="해당 조건의 약제가 현재 DB에 없습니다." /></div>}
-            <div style={{ marginTop: 18 }}>
-              <WarningNotice>수확 전 사용일수만 비교한 결과입니다. 일수 조건을 충족해도 사용 가능하거나 안전하다는 뜻은 아닙니다. 최대 사용 횟수, 희석배수, 주의사항을 함께 확인하고 라벨을 따라 주세요.</WarningNotice>
-            </div>
+            {items.length === 0 && <div style={{ marginTop: 16 }}><EmptyState icon={<CalendarDays size={26} />} title="현재 DB에서 해당 작물·방제대상의 등록정보를 확인할 수 없습니다." /></div>}
+            <section className="section">
+              <div className="caution">
+                <h3><TriangleAlert size={22} aria-hidden />이렇게 계산했습니다</h3>
+                <p style={{ margin: 0 }}><b>오늘 {formatKo(today)}에 뿌린다고 가정</b>하고 수확 전 사용일수만 비교했습니다.</p>
+                <p className="small" style={{ margin: '6px 0 0' }}>조건을 충족해도 사용 가능하거나 안전하다는 뜻은 아닙니다. 최대 사용 횟수, 품종별 사용 제한, 희석배수, 주의사항을 함께 확인하고 라벨을 따라 주세요.</p>
+              </div>
+            </section>
           </>
         )}
       </div>

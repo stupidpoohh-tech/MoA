@@ -40,7 +40,7 @@ export function DateSelector({ value, onChange }: { value: string | null; onChan
         </label>
       )}
       {err ? <WarningNotice tone="danger">{err}</WarningNotice> : date ? (
-        <div className="notice green"><div><b>{formatKo(date, true)}</b> 수확 · <b>D-{diffDays(today, date)}</b><div className="small">오늘({formatKo(today)}) 뿌린다고 가정하고 계산합니다.</div></div></div>
+        <div className="notice info"><div><b>{formatKo(date, true)}</b> 수확 · <b>D-{diffDays(today, date)}</b><div className="small">오늘 {formatKo(today)}에 뿌린다고 가정하고 계산합니다.</div></div></div>
       ) : null}
     </div>
   );

@@ -34,7 +34,8 @@ export function evaluateHarvest(reg: Pick<Registration, 'usageLimit'>, harvestIS
   return { status: 'no', daysLeft, preHarvestDays: phd, lastDate, margin, message: `수확 ${phd}일 전까지 사용하는 약이라 ${-margin}일이 부족합니다.` };
 }
 
-export const harvestLabel: Record<HarvestStatus, string> = { ok: '일수 조건 충족', no: '일수 조건 미충족', check: '추가 확인 필요' };
+export const harvestLabel: Record<HarvestStatus, string> = { ok: '수확 전 사용일수 조건 충족', no: '수확 전 사용일수 조건 미충족', check: '추가 확인 필요' };
+export const harvestShort: Record<HarvestStatus, string> = { ok: '일수 조건 충족', no: '일수 조건 미충족', check: '추가 확인 필요' };
 
 export function validateHarvestDate(harvestISO: string, todayISO: string): string | null {
   const d = daysUntil(harvestISO, todayISO);

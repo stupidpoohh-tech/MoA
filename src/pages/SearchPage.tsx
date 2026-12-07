@@ -16,9 +16,9 @@ export default function SearchPage() {
 
   return (
     <>
-      <TopBar title="검색" />
+      <TopBar title="농약 검색" />
       <div className="page" style={{ paddingTop: 16 }}>
-        <SearchInput value={q} onChange={(v) => set({ q: v })} onSubmit={() => store.pushQuery(q)} placeholder="농약 이름, 성분, 병해충 검색" autoFocus={!q} />
+        <SearchInput value={q} onChange={(v) => set({ q: v })} onSubmit={() => store.pushQuery(q)} placeholder="농약 이름으로 검색" label="농약 이름, 성분, 병해충으로 검색" autoFocus={!q} />
         {!q.trim() ? (
           <p className="muted" style={{ marginTop: 16 }}>상표명(예: 보양진), 성분명(예: 캡탄), 병해충 이름(예: 겹무늬썩음병), 등록번호로 찾을 수 있습니다.</p>
         ) : products.length === 0 && targets.length === 0 ? (
@@ -31,13 +31,13 @@ export default function SearchPage() {
           <>
             {targets.length > 0 && (
               <Section title={`병해충·잡초 (${targets.length})`}>
-                <div className="list">
+                <div className="target-list">
                   {targets.map((t) => {
                     const Ic = targetIcon(t.type);
                     return (
                       <Link key={t.id} to={`/results${qs({ crop: t.crop, target: t.name })}`} className="target-item" style={{ textDecoration: 'none' }}>
                         <span className="pic"><Ic size={26} /></span>
-                        <span><span className="nm" style={{ display: 'block' }}>{t.crop} · {t.name}</span><span className="sub">{t.type} · 등록 약제 {t.registrationIds.length}개</span></span>
+                        <span><span className="nm">{t.crop} · {t.name}</span><span className="sub">{t.type} · 등록 약제 {t.registrationIds.length}개</span></span>
                         <ChevronRight className="chk" size={22} />
                       </Link>
                     );
@@ -47,7 +47,7 @@ export default function SearchPage() {
             )}
             {products.length > 0 && (
               <Section title={`농약 (${products.length})`}>
-                <div className="list">
+                <div className="divided">
                   {products.map(({ product, reasons }) => (
                     <ProductCard key={product.id} product={product} to={`/product/${encodeURIComponent(product.id)}`} owned={owned(product.id)}
                       extra={<span className="tag">{reasons.slice(0, 2).join(' · ')} 일치</span>} />

@@ -1,22 +1,24 @@
 import { useState } from 'react';
-import { josa } from '../logic/text';
 import { Link } from 'react-router-dom';
-import { ArrowLeftRight, CalendarDays, CircleCheck, CircleHelp, Pencil, Repeat } from 'lucide-react';
+import { ArrowLeftRight, CalendarDays, CircleHelp, ExternalLink, History, Repeat, TriangleAlert } from 'lucide-react';
 import { getGroup, getProduct, registrationFor, registrationsFor } from '../data/repo';
-import { compareMoa, CROSS_RESISTANCE_NOTE, relationLabel, VERIFY_NOTE, type Relation } from '../logic/moa';
+import { compareMoa, CROSS_RESISTANCE_NOTE, VERIFY_NOTE, type Relation } from '../logic/moa';
 import { evaluateHarvest } from '../logic/harvest';
 import { formatKo, todayISO } from '../logic/dates';
-import { ProductCard } from '../components/product';
-import { MoaBadge, VerificationTag } from '../components/moa';
+import { josa } from '../logic/text';
+import { CropPic, ProductRow } from '../components/product';
+import { BASIS, GroupChip, VerificationTag } from '../components/moa';
 import { ProductPicker } from '../components/ProductPicker';
-import { BottomSheet, EmptyState, FilterChip, Section, TopBar, WarningNotice } from '../components/ui';
+import { BottomSheet, Fold, TopBar, WarningNotice } from '../components/ui';
 import { DateSelector } from '../components/DateSelector';
 import { HarvestLine } from '../components/harvest';
 import { qs, useOwned, useQueryState } from '../hooks';
 import { useUserData } from '../store/useStore';
 
+export const OFFICIAL_URL = 'https://psis.rda.go.kr/';
 const ORDER: Relation[] = ['different', 'check', 'same'];
-const ICON = { different: CircleCheck, check: CircleHelp, same: Repeat };
+const TITLE: Record<Relation, string> = { different: '지난번과 다른 작용기작', check: '비교 확인이 필요한 약', same: '지난번과 같은 작용기작' };
+const ICON = { different: ArrowLeftRight, check: CircleHelp, same: Repeat };
 
 export default function Alternatives() {
   const { get, set } = useQueryState();
@@ -42,43 +44,47 @@ export default function Alternatives() {
         .filter((x) => !okOnly || x.h?.status === 'ok')
     : [];
   const prevReg = prev && crop && target ? registrationFor(prev.id, crop, target) : undefined;
+  const diff = candidates.filter((c) => c.cmp.relation === 'different');
+  const diffGroups = new Set(diff.map((c) => c.product.moaGroupId)).size;
 
   return (
     <>
       <TopBar title="지난번과 다른 약 찾기" />
-      <div className="page" style={{ paddingTop: 16 }}>
-        <p className="muted" style={{ marginTop: 0 }}>같은 계열 약을 계속 쓰면 약이 잘 듣지 않게 될 수 있습니다. 지난번에 쓴 약과 <b style={{ color: 'var(--text)' }}>작용기작(농약 계열)</b>이 다른 약을 먼저 보여 드립니다.</p>
-
-        <div className="step-label" style={{ marginTop: 8 }}><b>1</b>작물·방제대상</div>
+      <div className="page narrow">
+        {/* 조건 블록 */}
         {crop && target ? (
-          <div className="context-bar" style={{ marginTop: 10 }}>
-            <div className="what"><b>{crop} · {target}</b></div>
-            <Link className="btn btn-secondary btn-sm" to={`/find${qs({ crop, target, next: 'alternatives', prev: prevId })}`}><Pencil size={16} />변경</Link>
+          <div className="cond">
+            <span className="pic"><CropPic name={crop} size={24} /></span>
+            <span className="what"><b>{crop} · {target}</b><span>작물·병해충</span></span>
+            <Link className="btn btn-secondary btn-sm" to={`/find${qs({ crop, target, next: 'alternatives', prev: prevId, harvest })}`}>변경</Link>
           </div>
         ) : (
-          <Link className="btn btn-primary btn-block" style={{ marginTop: 10 }} to={`/find${qs({ next: 'alternatives', prev: prevId })}`}>작물·방제대상 고르기</Link>
+          <div style={{ paddingTop: 16 }}>
+            <h2 className="question">어떤 작물에 어떤 병해충이 발생했나요?</h2>
+            <Link className="btn btn-primary btn-block" to={`/find${qs({ next: 'alternatives', prev: prevId })}`}>작물·병해충 고르기</Link>
+          </div>
         )}
 
-        <div className="step-label" style={{ marginTop: 24 }}><b>2</b>지난번에 쓴 농약</div>
         {prev ? (
-          <div className="card" style={{ marginTop: 10, display: 'grid', gap: 10 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 22, fontWeight: 800 }}>{prev.brandName}</div>
-                <div className="muted small">{prev.activeIngredient} · {prev.moaName}</div>
-              </div>
-              <MoaBadge product={prev} size="lg" />
-            </div>
-            <div className="small num">국내 코드 <b>{prev.domesticCode}</b> · 국제 코드 <b>{prev.mapping.internationalCode ?? '미확인'}</b></div>
-            {crop && target && !prevReg && <WarningNotice tone="info">이 농약은 현재 DB에서 {crop} · {target}에 등록정보가 없습니다. 작용기작 비교만 참고하세요.</WarningNotice>}
-            <button className="btn btn-ghost btn-sm" onClick={() => setPicker(true)}>다른 농약으로 바꾸기</button>
+          <div className="cond-btns" style={{ gridTemplateColumns: crop && target ? '1.4fr 1fr' : '1fr' }}>
+            <button type="button" className="cond-btn set" onClick={() => setPicker(true)} aria-label={`지난번에 쓴 농약 ${prev.brandName}, 바꾸기`}>
+              <span className="l"><History size={15} aria-hidden />지난번에 쓴 농약</span>
+              <span className="v" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{prev.brandName} <GroupChip product={prev} /></span>
+            </button>
+            {crop && target && (
+              <button type="button" className={`cond-btn ${harvest ? 'set' : ''}`} onClick={() => setDateSheet(true)}>
+                <span className="l"><CalendarDays size={15} aria-hidden />수확 예정일</span>
+                <span className="v">{harvest ? formatKo(harvest) : '고르기'}</span>
+              </button>
+            )}
           </div>
         ) : (
-          <div style={{ marginTop: 10, display: 'grid', gap: 10 }}>
+          <div style={{ marginTop: 18, display: 'grid', gap: 10 }}>
+            <h2 className="question" style={{ marginBottom: 0 }}>지난번에 쓴 농약은 무엇인가요?</h2>
             {quick.length > 0 && (
               <>
-                <div className="small muted">최근 이 작물·방제대상에 기록한 농약</div>
-                <div className="chips">{quick.map((r) => <FilterChip key={r.id} pressed={false} onClick={() => set({ prev: r.productId })}>{r.brandName} · {formatKo(r.date)}</FilterChip>)}</div>
+                <div className="small muted">최근 이 작물·병해충에 기록한 농약</div>
+                <div className="chips">{quick.map((r) => <button key={r.id} type="button" className="chip" aria-pressed={false} onClick={() => set({ prev: r.productId })}>{r.brandName} · {formatKo(r.date)}</button>)}</div>
               </>
             )}
             <button className="btn btn-primary btn-block" onClick={() => setPicker(true)}>지난번 농약 고르기</button>
@@ -86,53 +92,75 @@ export default function Alternatives() {
           </div>
         )}
 
+        {prev && crop && target && !prevReg && <div style={{ marginTop: 10 }}><WarningNotice tone="info">현재 DB에서 {prev.brandName}의 {crop} · {target} 등록정보를 확인할 수 없습니다. 작용기작 비교만 참고해 주세요.</WarningNotice></div>}
+
         {prev && crop && target && (
           <>
-            <div className="chips" style={{ marginTop: 20 }}>
-              <FilterChip pressed={!!harvest} onClick={() => setDateSheet(true)}><CalendarDays size={17} />{harvest ? `수확 ${formatKo(harvest)}` : '수확 예정일로 거르기'}</FilterChip>
-              {harvest && <FilterChip pressed={okOnly} onClick={() => set({ ok: okOnly ? null : '1' })}>일수 조건 충족만</FilterChip>}
+            <div className="box" style={{ marginTop: 18 }}>
+              <div style={{ fontSize: 20, fontWeight: 700 }}>지난번과 다른 작용기작 그룹 <span className="num">{diffGroups}개</span>{diff.length > 0 && <span className="muted" style={{ fontSize: 16, fontWeight: 600 }}> · 약제 {diff.length}개</span>}</div>
+              <div className="basis" style={{ marginTop: 4 }}>{BASIS}</div>
+              {okOnly && <div className="xs muted" style={{ marginTop: 4 }}>수확 전 사용일수 조건 충족 약만 보는 중</div>}
             </div>
+
             {ORDER.map((rel) => {
               const list = candidates.filter((c) => c.cmp.relation === rel);
               const Ic = ICON[rel];
               if (rel !== 'different' && list.length === 0) return null;
               return (
-                <Section key={rel} title={<span style={{ display: 'inline-flex', gap: 8, alignItems: 'center' }}><Ic size={22} color={rel === 'different' ? '#1F7A45' : rel === 'check' ? '#B45309' : '#59665D'} />{relationLabel[rel]} ({list.length})</span>}>
-                  {rel === 'same' && <p className="small muted" style={{ marginTop: -6 }}>지난번과 같은 계열이라 이어서 쓰면 저항성 관리에 불리할 수 있습니다.</p>}
+                <section key={rel} className="section">
+                  <h2 className="h-sec" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ic size={22} aria-hidden color={rel === 'same' ? '#8a3f05' : '#59665D'} />{TITLE[rel]} <span className="muted num" style={{ fontWeight: 600 }}>{list.length}</span></h2>
+                  {rel === 'same' && <p className="small muted" style={{ margin: '4px 0 0' }}>이어서 쓰면 저항성 관리에 불리할 수 있습니다.</p>}
                   {list.length === 0 ? (
-                    <EmptyState icon={<ArrowLeftRight size={26} />} title="다른 작용기작의 약제가 현재 DB에 없습니다.">
-                      {crop} · {target}에 등록된 약제 중 {josa(prev.brandName, '과/와')} 작용기작 그룹이 다른 약제가 현재 DB에 없습니다{okOnly ? '(수확일 필터 적용 중)' : ''}. 실제 등록 농약이 없다는 뜻은 아니며, DB가 보강되면 이곳에 표시됩니다.
-                    </EmptyState>
+                    <div className="empty" style={{ textAlign: 'left', marginTop: 10 }}>
+                      <h3>현재 DB에는 다른 작용기작 그룹의 약제가 없습니다.</h3>
+                      <p>이는 전체 등록 농약에 다른 작용기작의 약제가 없다는 의미가 아닙니다. {crop} · {target}의 최신 등록 농약은 공식 등록정보에서 확인해 주세요.</p>
+                      <div className="btn-row" style={{ justifyContent: 'flex-start' }}>
+                        <a className="btn btn-secondary" href={OFFICIAL_URL} target="_blank" rel="noreferrer">공식 등록정보 확인하기<ExternalLink size={17} aria-hidden /></a>
+                      </div>
+                    </div>
                   ) : (
-                    <div className="list">
+                    <div className="divided" style={{ marginTop: 6 }}>
                       {list.map(({ product, reg, cmp, h }) => (
-                        <ProductCard key={reg.id} product={product} reg={reg} owned={owned(product.id)}
+                        <ProductRow key={reg.id} product={product} reg={reg} owned={owned(product.id)} relation={rel}
                           to={`/product/${encodeURIComponent(product.id)}${ctx}`}
-                          footer={
-                            <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'grid', gap: 8 }}>
-                              <div className="small">{cmp.reasons.join(' ')}</div>
-                              {h && <HarvestLine r={h} />}
-                              <Link className="link-btn" to={`/compare${qs({ a: prev.id, b: product.id, crop, target })}`}>{josa(prev.brandName, '과/와')} 자세히 비교</Link>
-                            </div>
-                          } />
+                          extra={<>
+                            <div className="small muted">{cmp.reasons[0]}</div>
+                            {h && <div style={{ marginTop: 6 }}><HarvestLine r={h} /></div>}
+                          </>} />
                       ))}
                     </div>
                   )}
-                </Section>
+                  {list.length > 0 && (
+                    <div className="chips" style={{ marginTop: 8 }}>
+                      {list.map(({ product }) => <Link key={product.id} className="link-btn" to={`/compare${qs({ a: prev.id, b: product.id, crop, target })}`}>{josa(prev.brandName, '과/와')} {product.brandName} 자세히 비교</Link>)}
+                    </div>
+                  )}
+                </section>
               );
             })}
-            <div style={{ marginTop: 20, display: 'grid', gap: 10 }}>
-              <WarningNotice>{CROSS_RESISTANCE_NOTE}</WarningNotice>
-              <div className="small muted" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><VerificationTag group={getGroup(prev.moaGroupId)} />{VERIFY_NOTE}</div>
-            </div>
+
+            <section className="section">
+              <div className="caution">
+                <h3><TriangleAlert size={22} aria-hidden />교차저항성 예외</h3>
+                <p style={{ margin: 0 }}>작용기작 그룹이 달라도 저항성이 함께 나타날 수 있고, 같아도 나타나지 않을 수 있습니다.</p>
+              </div>
+              <div style={{ marginTop: 12 }}>
+                <Fold title="판단 기준 자세히 보기">
+                  <p className="small" style={{ marginTop: 0 }}>{CROSS_RESISTANCE_NOTE}</p>
+                  <p className="small">국내 코드가 같으면 같은 그룹, 국내·국제 코드가 모두 다르고 연결이 확인되면 다른 그룹으로 봅니다. 국제 코드가 확인되지 않았거나 하위 그룹 관계인 경우에는 ‘비교 확인 필요’로 표시합니다.</p>
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><VerificationTag group={getGroup(prev.moaGroupId)} /><span className="xs muted">{VERIFY_NOTE}</span></div>
+                </Fold>
+              </div>
+            </section>
           </>
         )}
       </div>
 
-      <ProductPicker open={picker} onClose={() => setPicker(false)} onPick={(id) => set({ prev: id })} title="지난번에 쓴 농약" returnParam="prev" crop={crop} target={target} />
+      <ProductPicker open={picker} onClose={() => setPicker(false)} onPick={(id) => set({ prev: id })} title="지난번에 쓴 농약" returnParam="prev" crop={crop} target={target} initialTab={records.length ? 'records' : 'search'} />
       <BottomSheet open={dateSheet} onClose={() => setDateSheet(false)} title="수확 예정일">
         <DateSelector value={harvest} onChange={(iso) => set({ harvest: iso })} />
-        <div className="btn-row" style={{ marginTop: 16 }}>
+        <label className="check-row" style={{ marginTop: 8 }}><input type="checkbox" checked={okOnly} disabled={!harvest} onChange={(e) => set({ ok: e.target.checked ? '1' : null })} />수확 전 사용일수 조건 충족 약만 보기</label>
+        <div className="btn-row" style={{ marginTop: 12 }}>
           {harvest && <button className="btn btn-ghost" onClick={() => { set({ harvest: null, ok: null }); setDateSheet(false); }}>날짜 지우기</button>}
           <button className="btn btn-primary" onClick={() => setDateSheet(false)}>적용</button>
         </div>

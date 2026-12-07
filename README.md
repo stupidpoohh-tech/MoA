@@ -5,20 +5,22 @@
 
 | 홈 | 검색 결과 | 농약 상세 | 지난번과 다른 약 |
 |---|---|---|---|
-| ![](docs/screenshots/01-home.png) | ![](docs/screenshots/03-results.png) | ![](docs/screenshots/04-detail.png) | ![](docs/screenshots/07-alternatives.png) |
+| ![](docs/screenshots/after/390x844/01-home-new.png) | ![](docs/screenshots/after/390x844/04-results.png) | ![](docs/screenshots/after/390x844/05-detail.png) | ![](docs/screenshots/after/390x844/06-alternatives.png) |
+
+화면 디자인과 변경 내역은 [`docs/design-changes.md`](docs/design-changes.md)에 정리했습니다(개선 전후 비교, 5개 화면 크기 캡처, 반응형·기능 점검 결과).
 
 ## 주요 기능
 
 | 기능 | 화면 경로 | 내용 |
 |---|---|---|
-| 내 작물에 맞는 약 찾기 | `#/find` → `#/results` | 작물 → 병해·해충·잡초 → 등록 약제. 결과 안 검색, 작용기작·내 농약·이전 사용·수확일 필터, 목록/작용기작별 보기 |
+| 내 작물에 맞는 약 찾기 | `#/find` → `#/results` | 작물 → 병해충 → 등록 약제. ‘지난번에 쓴 농약’·‘수확 예정일’ 조건 버튼, 필터 시트(검색 결과에서 찾기·작용기작 그룹·내 농약·기록한 약·일수 충족), 약제 목록/작용기작별 보기 |
 | 지난번과 다른 약 찾기 | `#/alternatives` | 이전 약을 상표명·포장지 촬영·창고·방제 기록에서 고르면 ‘다른 작용기작 / 확인 필요 / 같은 작용기작’ 순으로 표시 |
-| 농약 두 개 비교하기 | `#/compare` | 작용기작 동일 여부 요약 후 22개 항목 비교(가로 스크롤 없음), 비교 기준 작물·방제대상 선택 |
+| 농약 비교하기 | `#/compare` | 핵심 비교(등록 여부·작용기작 그룹·성분·수확 전 일수·최대 횟수·주요 제한) 후 22개 항목을 4개 묶음으로 접어 비교, 공통 등록 작물·병해충 우선 |
 | 포장지 찍어서 찾기 | `#/scan` | 카메라(가이드 프레임)·갤러리 → 기기 내 OCR(한/영) → 후보 제시 → 사용자 확인 → 상세·다른 약·비교·창고·기록으로 연결. 실패 시 직접 입력 |
-| 수확 날짜에 맞춰 찾기 | `#/harvest` | 달력 또는 남은 일수 입력 → ‘일수 조건 충족 / 미충족 / 추가 확인 필요’, 마지막 사용일 표시 |
-| 내 농약 창고 | `#/inventory` | 추가(검색·촬영), 메모, 삭제, 용도·작용기작·작물별 필터, 보유 그룹 수 |
-| 방제 달력 | `#/records` | 월간 달력, 날짜별 기록, 추가·수정·삭제, 작물·구역·대상·시즌 필터, 작용기작 사용 순서, 같은 계열 연속 기록 안내, 제품별 사용 횟수 |
-| 농약 계열 지도 | `#/moa`, `#/moa/:그룹` | 작용 영역 → 그룹(색 상자, 코드 병기) → 상표명. 그룹 상세: 국내·국제 코드, 작용점, 쉬운 설명, 전문 설명, 수기 도식 자리, 교차저항성 안내 |
+| 수확 날짜에 맞춰 찾기 | `#/harvest` | 달력 또는 남은 일수 입력 → D-숫자, ‘수확 전 사용일수 조건 충족 / 미충족 / 추가 확인 필요’, 마지막 사용일 표시(오늘 사용 가정) |
+| 내 농약 창고 | `#/inventory` | 추가(검색·촬영), 최근 사용일, 방제 기록 바로가기, 더보기(다른 작용기작 검색·비교·메모·빼기), 용도·그룹·작물 필터 |
+| 방제 기록 | `#/records` | 기록 목록(기본)/달력, 날짜별 묶음, 추가(최근 값 미리 채움)·수정·삭제, 필터 시트, 작물·구역·병해충·시즌별 작용기작 사용 흐름, 같은 계열 연속 기록 안내, 제품별 사용 횟수 |
+| 농약 계열별 보기 | `#/moa`, `#/moa/:그룹` | 작용 영역 → 그룹(‘카 그룹’, 이름, 약제 수, 상표명) → 상세. 그룹 상세: 국내·국제 코드, 작용점, 쉬운 설명, 전문 설명, 수기 도식 자리, 교차저항성 안내 |
 | 이용 안내·백업 | `#/more` | 서비스 범위·주의, JSON 내보내기/가져오기(검증 후 병합), 데이터 출처 |
 | 데이터 검증 | `#/verify` | Excel↔앱 행수 대조, 무작위 3개 약제 결과와 공식 자료 대조 기록란, 과제 조건 점검(인쇄 가능) |
 
@@ -39,7 +41,7 @@ npm run dev
 | `npm run build` | 웹 배포판 → `dist/` (Cloudflare Pages용) |
 | `npm run build:single` | 제출용 단일 HTML → `release/farm-moa.html` (DB·코드·스타일 내장) |
 | `npm test` | 데이터·로직 단위 테스트(Vitest) |
-| `npm run e2e` | 브라우저 시나리오·반응형 점검. 먼저 `npm run build` 후 `npx vite preview --port 4173` 실행 |
+| `npm run e2e` | 브라우저 시나리오·반응형·첫 화면 발견성 점검, 14개 화면 × 5개 크기 캡처(`docs/screenshots/after/`). 먼저 `npm run build` 후 `npx vite preview --port 4173` 실행 |
 
 개발 환경: Node 22, React 19, TypeScript, Vite 8, React Router(해시 라우팅), Lucide 아이콘, Tesseract.js 7, ExcelJS(변환 전용).
 
@@ -79,7 +81,7 @@ npm run dev
 6. 공식 대조에서 `mismatch`로 기록된 그룹이 끼면 **확인 필요**
 7. 위에 해당하지 않고 국내·국제 코드가 모두 다르면 **다른 그룹**
 
-모든 결과에 교차저항성 예외(같은 그룹이라도 없을 수 있고, 다른 그룹이라도 대사 저항성으로 생길 수 있음)와 공식 대조 상태를 함께 표시합니다.
+모든 판정에 「DB 기재 코드 기준 · 공식 자료 대조 전」 근거 표시와 교차저항성 예외(같은 그룹이라도 없을 수 있고, 다른 그룹이라도 대사 저항성으로 생길 수 있음)와 공식 대조 상태를 함께 표시합니다.
 
 ## 배포
 
@@ -111,8 +113,9 @@ npm run dev
 
 ## 문서·보고서
 - [`reports/data-validation.md`](reports/data-validation.md) — 데이터 변환·검증(행수 대조, 과제 조건, 검토 항목)
-- [`reports/unit-test-results.md`](reports/unit-test-results.md) — 단위 테스트 36개
-- [`reports/e2e-results.md`](reports/e2e-results.md) — 브라우저 시나리오 A~E, 저장·백업, 반응형 5개 너비
+- [`reports/unit-test-results.md`](reports/unit-test-results.md) — 단위 테스트 38개
+- [`reports/e2e-results.md`](reports/e2e-results.md) — 브라우저 시나리오 A~E, 저장·백업, 반응형 5개 너비, 첫 화면 발견성
+- [`docs/design-changes.md`](docs/design-changes.md) — UI/UX 개선 내역, 전후 비교, 필요한 이미지·데이터
 - [`docs/outstanding.md`](docs/outstanding.md) — 미구현·추가 확인 필요 항목
 
 ## 폴더 구조
@@ -122,7 +125,7 @@ scripts/         build-data(변환·검증) · parsers · copy-ocr-assets · fin
 src/data/        db.json(생성) · types · repo(데이터 접근 계층 — 서버 API 전환 지점)
 src/logic/       작용기작 비교 · 수확일 · 검색/OCR 매칭 · 방제 기록 분석 · 날짜
 src/store/       기기 내 저장소 · 백업 검증
-src/components/  공통 UI(MoaBadge, ProductCard, BottomSheet, ProductPicker, DateSelector …)
+src/components/  공통 UI(GroupChip, ProductRow, Fold, BottomSheet, ProductPicker, DateSelector …)
 src/pages/       화면
 tests/           Vitest
 release/         제출용 단일 HTML

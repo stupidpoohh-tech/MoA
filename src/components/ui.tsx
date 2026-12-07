@@ -81,7 +81,7 @@ export function EmptyState({ icon, title, children, action }: { icon: ReactNode;
 
 export function LoadingState({ label, progress }: { label: string; progress?: number }) {
   return (
-    <div className="card" style={{ display: 'grid', gap: 12, justifyItems: 'center', textAlign: 'center' }} aria-live="polite">
+    <div className="box" style={{ display: 'grid', gap: 12, justifyItems: 'center', textAlign: 'center' }} aria-live="polite">
       <div className="spinner" aria-hidden />
       <div style={{ fontWeight: 700 }}>{label}</div>
       {progress !== undefined && (
@@ -155,5 +155,24 @@ export function Section({ title, action, children, id }: { title: ReactNode; act
       <div className="section-head"><h2 className="h-sec">{title}</h2>{action}</div>
       {children}
     </section>
+  );
+}
+
+/** 펼침 영역(접힌 상태가 기본) */
+export function Fold({ title, count, children, open, id }: { title: ReactNode; count?: ReactNode; children: ReactNode; open?: boolean; id?: string }) {
+  return (
+    <details className="fold" open={open} id={id}>
+      <summary><span>{title}{count != null && <span className="cnt">{count}</span>}</span></summary>
+      <div className="fold-body">{children}</div>
+    </details>
+  );
+}
+
+/** 적용된 필터 — 눌러서 해제 */
+export function AppliedChip({ children, onRemove }: { children: ReactNode; onRemove: () => void }) {
+  return (
+    <button type="button" className="chip applied" onClick={onRemove} aria-label={`필터 해제: ${typeof children === 'string' ? children : ''}`}>
+      {children}<X size={18} aria-hidden />
+    </button>
   );
 }

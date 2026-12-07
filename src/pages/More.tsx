@@ -32,9 +32,9 @@ export default function More() {
   return (
     <>
       <TopBar title="이용 안내 · 백업" />
-      <div className="page" style={{ paddingTop: 16 }}>
+      <div className="page narrow" style={{ paddingTop: 4 }}>
         <Section title="팜모아는 이런 서비스입니다">
-          <div className="card" style={{ display: 'grid', gap: 10 }}>
+          <div style={{ display: 'grid', gap: 10 }}>
             <p style={{ margin: 0 }}>작물과 병해충에 등록된 농약을 찾고, 지난번에 쓴 농약과 <b>작용기작(농약 계열)</b>이 다른 약을 비교해 볼 수 있는 정보 서비스입니다. 회원가입 없이 바로 쓸 수 있습니다.</p>
             <p style={{ margin: 0 }} className="small muted">농약을 처방하지 않습니다. 사용 전 반드시 제품 라벨과 최신 공식 등록정보를 확인해 주세요.</p>
           </div>
@@ -55,7 +55,7 @@ export default function More() {
         </Section>
 
         <Section title="내 데이터 백업">
-          <div className="card" style={{ display: 'grid', gap: 12 }}>
+          <div className="box" style={{ display: 'grid', gap: 12 }}>
             <div className="small">이 기기에 저장된 내용: 보유 농약 <b>{data.inventory.length}개</b>, 방제 기록 <b>{data.records.length}건</b></div>
             <WarningNotice tone="info">기록은 이 기기의 브라우저에만 저장됩니다. 브라우저 데이터를 지우거나 다른 기기를 쓰면 보이지 않으니, 가끔 파일로 내보내 두세요.{!store.isPersistent() && <b> 현재 브라우저가 저장을 허용하지 않아 기록이 유지되지 않을 수 있습니다.</b>}</WarningNotice>
             <div className="btn-row">
@@ -67,7 +67,7 @@ export default function More() {
         </Section>
 
         <Section title="데이터 정보">
-          <dl className="rows card" style={{ padding: '2px 16px' }}>
+          <dl className="rows">
             <div><dt>출처</dt><dd>{db.meta.dataSource ?? '미확인'}</dd></div>
             <div><dt>원본 파일</dt><dd className="small">{db.meta.sourceFile}<div className="xs muted" style={{ wordBreak: 'break-all' }}>SHA-256 {db.meta.sourceSha256.slice(0, 16)}…</div></dd></div>
             <div><dt>데이터 확인일</dt><dd>{db.meta.dataCheckedAt ?? <span style={{ color: 'var(--warning)' }}>미확인</span>}</dd></div>
@@ -75,10 +75,10 @@ export default function More() {
             <div><dt>수록 범위</dt><dd className="small">농약 {db.products.length}개 · 등록정보 {db.registrations.length}건 · 작용기작 그룹 {db.moaGroups.length}개 · 작물-방제대상 {db.targets.length}세트</dd></div>
             <div><dt>버전</dt><dd className="small">{__BUILD_TARGET__ === 'single' ? '제출용 단일 HTML' : '웹 배포판'}</dd></div>
           </dl>
-          <Link to="/verify" className="card tap" style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 12 }}>
+          <Link to="/verify" className="row-link" style={{ marginTop: 6 }}>
             <FileCheck size={22} color="#216B45" />
-            <span style={{ flex: 1 }}><b>데이터 검증 화면</b><div className="small muted">Excel 행수 대조 · 무작위 3개 약제 결과 확인</div></span>
-            <ChevronRight size={20} />
+            <span className="grow"><span className="ttl" style={{ fontSize: 17 }}>데이터 검증 화면</span><span className="sub">Excel 행수 대조 · 무작위 3개 약제 결과 확인</span></span>
+            <ChevronRight className="chev" size={20} />
           </Link>
         </Section>
       </div>

@@ -137,3 +137,20 @@ describe('조사', () => {
     expect(josa('ABC', '은/는')).toBe('ABC은(는)');
   });
 });
+
+describe('화면 문구 지침', () => {
+  it('수확 일수 결과 표현', async () => {
+    const { harvestLabel } = await import('../src/logic/harvest');
+    expect(Object.values(harvestLabel)).toEqual(['수확 전 사용일수 조건 충족', '수확 전 사용일수 조건 미충족', '추가 확인 필요']);
+  });
+  it('금지 표현을 화면 코드에 쓰지 않는다', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const files: string[] = [];
+    const walk = (d: string) => readdirSync(d, { withFileTypes: true }).forEach((e) => (e.isDirectory() ? walk(join(d, e.name)) : /\.(tsx?|css)$/.test(e.name) && files.push(join(d, e.name))));
+    walk('src');
+    const banned = ['지금 사용 가능한 농약', '안전한 농약', '추천 농약', '반드시 효과가 있는', '저항성이 없는'];
+    const hits = files.flatMap((f) => banned.filter((b) => readFileSync(f, 'utf8').includes(b)).map((b) => `${f}: ${b}`));
+    expect(hits).toEqual([]);
+  });
+});
