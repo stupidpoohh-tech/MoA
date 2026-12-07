@@ -1,0 +1,8 @@
+{
+  "_note": "사람이 IRAC/FRAC/HRAC 공식 원본과 대조한 결과만 기록합니다. AI나 스크립트가 이 파일을 채우지 않습니다. status: verified(일치 확인) | mismatch(불일치) — 값이 없으면 앱에는 '공식 자료 대조 전'으로 표시됩니다.",
+  "groups": {
+    "_example_FRAC-카": { "status": "verified", "checkedBy": "이름", "checkedAt": "YYYY-MM-DD", "source": "FRAC Code List 2026", "memo": "" }
+  },
+  "dataCheckedAt": null,
+  "dataSource": "농약사용지침서(작물보호제 지침서) — 조사자 추출"
+}

@@ -1,0 +1,32 @@
+{
+  "_note": "상위 작용 영역(작용 부위의 큰 분류) 참조표입니다. 개별 제품 데이터가 아니라 코드 체계의 구조 정보이며, 국내 작용기작 코드 분류표(과제 PDF 4쪽)와 FRAC/IRAC 분류 구조를 바탕으로 정리했습니다. 공식 원본과의 대조는 사람이 수행해야 하며, 대조 전까지 앱에는 '공식 자료 대조 전'으로 표시됩니다.",
+  "areas": {
+    "nucleic":      { "name": "핵산 합성",          "easy": "병원균이 유전 정보(핵산)를 만드는 과정을 막는 계열입니다." },
+    "cytoskeleton": { "name": "세포 분열",          "easy": "병원균의 세포가 나뉘어 자라는 과정을 막는 계열입니다." },
+    "respiration":  { "name": "호흡",              "easy": "병원균이나 해충이 살아가는 데 필요한 에너지를 만드는 과정(호흡)을 막는 계열입니다." },
+    "amino":        { "name": "아미노산·단백질 합성", "easy": "생명 활동에 필요한 단백질을 만들지 못하게 하는 계열입니다." },
+    "signal":       { "name": "신호 전달",          "easy": "병원균 세포 안의 신호 전달을 교란하는 계열입니다." },
+    "lipid":        { "name": "지질 합성·세포막",    "easy": "세포막을 이루는 지질을 만들거나 유지하는 과정을 막는 계열입니다." },
+    "sterol":       { "name": "스테롤 생합성",       "easy": "병원균 세포막의 주요 성분(스테롤)을 만들지 못하게 하는 계열입니다." },
+    "cellwall":     { "name": "세포벽 생합성",       "easy": "병원균의 세포벽을 만들지 못하게 하는 계열입니다." },
+    "melanin":      { "name": "멜라닌 합성",         "easy": "병원균이 식물에 침입할 때 필요한 멜라닌 생성을 막는 계열입니다." },
+    "hostdefense":  { "name": "식물 방어 유도",      "easy": "작물 스스로의 방어 반응을 끌어올리는 계열입니다." },
+    "multisite":    { "name": "다점 접촉",          "easy": "약이 병원균 세포의 여러 곳에 동시에 작용하는 계열입니다." },
+    "nerve":        { "name": "신경·근육",          "easy": "해충의 신경 신호 전달이나 근육 작용을 교란하는 계열입니다." },
+    "growth":       { "name": "생육·발육",          "easy": "해충의 탈피, 성장 등 발육 과정을 교란하는 계열입니다." },
+    "midgut":       { "name": "중장(소화기관)",      "easy": "해충의 소화기관(중장)을 손상시키는 계열입니다." },
+    "unknown":      { "name": "작용 영역 확인 필요",  "easy": "작용 영역 정보가 아직 정리되지 않았습니다." }
+  },
+  "frac": {
+    "가": "nucleic", "나": "cytoskeleton", "다": "respiration", "라": "amino", "마": "signal",
+    "바": "lipid", "사": "sterol", "아": "cellwall", "자": "melanin", "차": "hostdefense", "카": "multisite"
+  },
+  "irac": {
+    "1": "nerve", "2": "nerve", "3": "nerve", "4": "nerve", "5": "nerve", "6": "nerve", "9": "nerve",
+    "14": "nerve", "22": "nerve", "28": "nerve", "29": "nerve", "30": "nerve", "32": "nerve", "33": "nerve",
+    "7": "growth", "10": "growth", "15": "growth", "16": "growth", "17": "growth", "18": "growth", "23": "growth",
+    "12": "respiration", "13": "respiration", "20": "respiration", "21": "respiration", "24": "respiration", "25": "respiration", "34": "respiration",
+    "11": "midgut"
+  },
+  "hrac": {}
+}

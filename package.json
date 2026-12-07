@@ -1,0 +1,38 @@
+{
+  "name": "farm-moa",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "팜모아(FARM MOA) — 농업인을 위한 작용기작 기반 농약 검색 및 방제관리 웹서비스",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "dev": "npm run ocr-assets && npm run data && vite",
+    "build": "npm run data && npm run ocr-assets && tsc --noEmit -p . && vite build",
+    "build:single": "node scripts/build-data.mjs --inline-media && tsc --noEmit -p . && vite build --mode single && node scripts/finalize-single.mjs && npm run data",
+    "build:all": "npm run build && npm run build:single",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "node scripts/e2e.mjs",
+    "ocr-assets": "node scripts/copy-ocr-assets.mjs"
+  },
+  "dependencies": {
+    "lucide-react": "^1.88.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/kor": "^1.0.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "exceljs": "^4.4.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

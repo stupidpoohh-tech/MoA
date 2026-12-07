@@ -1,0 +1,12 @@
+{
+  "_note": "사진·도식 이미지 목록입니다. 파일은 data/media/ 아래에 두고 경로를 file에 적습니다. 출처(source)가 없는 이미지는 앱에 표시하지 않습니다. 수기 도식화 이미지는 moaDiagrams에 그룹 ID(예: FRAC-카, FRAC-다3, IRAC-4a)로 연결합니다.",
+  "crops": {
+    "_example_사과": { "file": "crops/apple.jpg", "source": "직접 촬영 또는 출처 표기", "license": "" }
+  },
+  "targets": {
+    "_example_겹무늬썩음병": { "file": "targets/ring-rot.jpg", "source": "출처 표기", "license": "" }
+  },
+  "moaDiagrams": {
+    "_example_FRAC-카": { "file": "moa/frac-ka.jpg", "author": "작성자 이름", "date": "YYYY-MM-DD", "note": "수기 도식화" }
+  }
+}

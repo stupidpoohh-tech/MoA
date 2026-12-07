@@ -1,0 +1,8 @@
+node_modules
+dist
+release/single
+*.log
+.DS_Store
+public/media
+screenshots/tmp
+public/ocr
