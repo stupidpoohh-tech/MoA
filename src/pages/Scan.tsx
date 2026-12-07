@@ -138,11 +138,24 @@ export default function Scan() {
 
         {(phase === 'start' || phase === 'camera') && (
           <div style={{ display: 'grid', gap: 12 }}>
-            <div className="camera-box">
-              {phase === 'camera' ? <video ref={videoRef} playsInline muted /> : <div className="camera-idle"><Camera size={56} strokeWidth={1.5} aria-hidden /></div>}
-              <div className="camera-guide" />
-              <div className="camera-hint">농약 이름이 잘 보이도록 찍어주세요.</div>
-            </div>
+            {phase === 'camera' ? (
+              <div className="camera-box">
+                <video ref={videoRef} playsInline muted />
+                <div className="camera-guide" />
+                <div className="camera-hint">농약 이름이 잘 보이도록 찍어주세요.</div>
+              </div>
+            ) : (
+              <div className="scan-stage camera-box-idle">
+                <div className="scan-art" aria-hidden>
+                  <div className="frame"><i /><i /><i /><i /></div>
+                  <div className="lines"><b /><span /><span /></div>
+                </div>
+                <div>
+                  <div className="t">농약 이름이 잘 보이도록 찍어주세요.</div>
+                  <div className="small muted" style={{ marginTop: 4 }}>상표명과 등록번호가 틀 안에 들어오면 더 정확합니다.</div>
+                </div>
+              </div>
+            )}
             {camError && <WarningNotice>{camError}</WarningNotice>}
             {phase === 'camera' ? (
               <div className="btn-row">
@@ -157,7 +170,7 @@ export default function Scan() {
                   <button className="btn btn-secondary" aria-expanded={manual} onClick={() => setManual(!manual)}><Keyboard size={20} aria-hidden />직접 이름 입력하기</button>
                 </div>
                 {manual && <ManualSearch onSearch={onManual} />}
-                <p className="xs muted" style={{ margin: 0 }}>상표명과 등록번호(예: 69-살균-34)가 보이면 더 정확합니다. 사진은 기기 안에서만 처리되며 서버로 전송되지 않습니다. 처음 사용할 때 글자 인식 데이터를 내려받습니다.</p>
+                <p className="xs muted" style={{ margin: 0 }}>등록번호 예: 69-살균-34. 사진은 기기 안에서만 처리되며 서버로 전송되지 않습니다. 처음 사용할 때 글자 인식 데이터를 내려받습니다.</p>
               </>
             )}
           </div>

@@ -5,7 +5,7 @@ import { Package } from 'lucide-react';
 import { crops, getProduct, registrationFor, targetsOf } from '../data/repo';
 import { GroupChip, IntlCode } from '../components/moa';
 import { ProductPicker } from '../components/ProductPicker';
-import { TopBar, WarningNotice, showToast } from '../components/ui';
+import { TopBar, WarningNotice, showToast, DateField } from '../components/ui';
 import { qs, useQueryState } from '../hooks';
 import { defaultSeason } from '../logic/records';
 import { todayISO } from '../logic/dates';
@@ -65,10 +65,10 @@ export default function RecordForm() {
       <TopBar title={editing ? '방제 기록 고치기' : '사용한 농약 기록하기'} />
       <div className="page narrow" style={{ paddingTop: 16 }}>
         <form className="form-grid" onSubmit={(e) => { e.preventDefault(); save(); }}>
-          <label className="field">
+          <div className="field">
             <span>뿌린 날 {auto && date === todayISO() && <span className="autofill">· 오늘</span>}</span>
-            <input className="input" type="date" value={date} onChange={(e) => { setDate(e.target.value); if (!editing) setSeason(defaultSeason(e.target.value || todayISO())); }} required />
-          </label>
+            <DateField label="뿌린 날" value={date} onChange={(v) => { setDate(v); if (!editing) setSeason(defaultSeason(v || todayISO())); }} />
+          </div>
 
           <div className="field">
             <span>사용한 농약</span>

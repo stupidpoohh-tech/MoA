@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { addDays, diffDays, formatKo, todayISO } from '../logic/dates';
 import { validateHarvestDate } from '../logic/harvest';
-import { WarningNotice } from './ui';
+import { DateField, WarningNotice } from './ui';
 
 /** 수확 예정일 입력: 달력 선택 또는 남은 일수 직접 입력 */
 export function DateSelector({ value, onChange }: { value: string | null; onChange: (iso: string | null) => void }) {
@@ -21,10 +21,10 @@ export function DateSelector({ value, onChange }: { value: string | null; onChan
         <button type="button" aria-pressed={mode === 'days'} onClick={() => setMode('days')}>남은 일수 입력</button>
       </div>
       {mode === 'date' ? (
-        <label className="field">
+        <div className="field">
           <span>수확 예정일</span>
-          <input className="input" type="date" value={date} min={today} onChange={(e) => (e.target.value ? apply(e.target.value) : (setDate(''), onChange(null)))} />
-        </label>
+          <DateField label="수확 예정일" value={date} min={today} onChange={(v) => (v ? apply(v) : (setDate(''), onChange(null)))} />
+        </div>
       ) : (
         <label className="field">
           <span>수확까지 남은 날</span>
@@ -35,12 +35,12 @@ export function DateSelector({ value, onChange }: { value: string | null; onChan
                 setDays(v);
                 if (v === '') { setDate(''); onChange(null); } else apply(addDays(today, Number(v)));
               }} />
-            <span style={{ fontWeight: 700 }}>일 남음</span>
+            <span style={{ fontWeight: 600 }}>일 남음</span>
           </div>
         </label>
       )}
       {err ? <WarningNotice tone="danger">{err}</WarningNotice> : date ? (
-        <div className="notice info"><div><b>{formatKo(date, true)}</b> 수확 · <b>D-{diffDays(today, date)}</b><div className="small">오늘 {formatKo(today)}에 뿌린다고 가정하고 계산합니다.</div></div></div>
+        <p className="small muted" style={{ margin: 0 }}><span className="num">{formatKo(date, true)} 수확 · D-{diffDays(today, date)}</span> · 오늘 {formatKo(today)}에 뿌린다고 가정하고 계산합니다.</p>
       ) : null}
     </div>
   );

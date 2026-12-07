@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { createHashRouter, NavLink, Outlet, RouterProvider, ScrollRestoration, useLocation } from 'react-router-dom';
-import { ClipboardList, House, Package, Search } from 'lucide-react';
+import { BookOpen, ClipboardList, House, Layers, Package, Search } from 'lucide-react';
 import { ToastHost } from './components/ui';
 import { BrandMark } from './components/brand';
 import Home from './pages/Home';
@@ -33,17 +33,22 @@ function BottomNavigation() {
   ];
   return (
     <nav className="bottom-nav" aria-label="주요 메뉴">
-      <a href="#/" className="nav-brand"><BrandMark size={34} />팜모아</a>
+      <a href="#/" className="nav-brand"><BrandMark size={34} /><span>팜모아<span className="brand-en" style={{ display: 'block' }}>FARM MOA</span></span></a>
       <ul>
         {items.map(({ to, label, Icon, active }) => (
           <li key={to}>
             <NavLink to={to} className={() => (active ? 'active' : '')} aria-current={active ? 'page' : undefined}>
-              <Icon size={26} aria-hidden />
+              <Icon size={24} strokeWidth={active ? 2.2 : 1.9} aria-hidden />
               {label}
             </NavLink>
           </li>
         ))}
       </ul>
+      <div className="nav-foot">
+        <a href="#/moa"><Layers size={19} aria-hidden />농약 계열 한눈에 보기</a>
+        <a href="#/more"><BookOpen size={19} aria-hidden />이용 안내 · 데이터 백업</a>
+        <small>정보 검색 서비스이며 처방이 아닙니다.</small>
+      </div>
     </nav>
   );
 }
@@ -52,7 +57,7 @@ function Layout() {
   const { pathname } = useLocation();
   useEffect(() => { document.title = pathname === '/' ? '팜모아 FARM MOA' : '팜모아'; }, [pathname]);
   return (
-    <div className="app">
+    <div className={`app ${pathname.startsWith('/product/') ? 'no-nav' : ''}`}>
       <main className="main"><Outlet /></main>
       <BottomNavigation />
       <ToastHost />

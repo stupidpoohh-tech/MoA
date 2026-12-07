@@ -16,6 +16,20 @@ export function GroupChip({ product, group, size }: { product?: Product; group?:
   );
 }
 
+/** 그룹 노드(원) — 타임라인·지도에서 쓰는 국내 코드 표시. 색만으로 뜻을 전하지 않도록 코드를 함께 쓴다 */
+export function GroupNode({ product, group, size }: { product?: Product; group?: MoaGroup; size?: 'sm' | 'lg' }) {
+  const g = group ?? groupOf(product);
+  const domestic = product?.domesticCode || g?.domesticCode;
+  return (
+    <span className={`gnode ${size ?? ''}`} style={{ ['--g' as string]: g?.color ?? '#8a948d' }} aria-label={domestic ? `작용기작 ${domestic} 그룹` : '작용기작 그룹 미확인'}>
+      {domestic ?? '?'}
+    </span>
+  );
+}
+
+/** 그룹 색 변수 */
+export const gvar = (color?: string) => ({ ['--g' as string]: color ?? '#8a948d' });
+
 /** 국제 코드 — 보조 정보로 작게 */
 export function IntlCode({ product, group }: { product?: Product; group?: MoaGroup }) {
   const g = group ?? groupOf(product);

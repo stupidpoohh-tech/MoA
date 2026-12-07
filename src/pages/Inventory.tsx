@@ -4,11 +4,11 @@ import { Link } from 'react-router-dom';
 import { ArrowLeftRight, CalendarPlus, MoreHorizontal, Package, Pencil, Plus, Scale, Trash2 } from 'lucide-react';
 import { db, getGroup, getProduct, registrationsOf } from '../data/repo';
 import type { InventoryItem } from '../store/types';
-import { GroupChip } from '../components/moa';
+import { GroupChip, gvar } from '../components/moa';
 import { formatKo } from '../logic/dates';
 import type { SprayRecord } from '../store/types';
 import { ProductPicker } from '../components/ProductPicker';
-import { BottomSheet, EmptyState, FilterChip, TopBar, showToast } from '../components/ui';
+import { BottomSheet, EmptyState, FilterChip, TopBar, showToast, Metric } from '../components/ui';
 import { useNavigate } from 'react-router-dom';
 import { addToInventory, qs, useQueryState } from '../hooks';
 import { store, useUserData } from '../store/useStore';
@@ -54,8 +54,11 @@ export default function Inventory() {
       <div className="page narrow" style={{ paddingTop: 14 }}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
           <div className="stats" style={{ flex: 1 }}>
-            <div><div className="k">보유 농약</div><div className="v num">{inventory.length}개</div></div>
-            <div><div className="k">보유 그룹</div><div className="v num">{groups.length}개</div></div>
+            <div><div className="k">보유 농약</div><Metric size="md" value={inventory.length} unit="개" /></div>
+            <div>
+              <div className="k">보유 그룹</div><Metric size="md" value={groups.length} unit="개" />
+              {groups.length > 0 && <div className="gbar" aria-hidden>{groups.map((gid) => <i key={gid} style={{ background: getGroup(gid)?.color, flex: items.filter((x) => x.p?.moaGroupId === gid).length }} />)}</div>}
+            </div>
           </div>
           <button className="btn btn-primary" style={{ flex: 'none', minHeight: 'auto' }} onClick={() => setPicker(true)} aria-label="보유 농약 추가하기"><Plus size={22} aria-hidden />추가</button>
         </div>
@@ -115,22 +118,22 @@ function InventoryRow({ item, lastUse, onMenu, missing }: { item: InventoryItem;
   const reg = p ? registrationsOf(p.id)[0] : undefined;
   const ctx = qs({ crop: reg?.crop, target: reg?.target });
   return (
-    <div className="rec">
+    <div className="rec inv-row" style={gvar(getGroup(p?.moaGroupId)?.color)}>
       <div className="top">
         {p ? (
           <Link to={`/product/${encodeURIComponent(p.id)}${ctx}`} style={{ textDecoration: 'none', minWidth: 0, flex: 1 }} aria-label={`${item.brandName} 상세정보`}>
             <div className="nm">{item.brandName}</div>
-            <div className="small muted">{p.itemName} · {p.use}제</div>
+            <div className="meta">{p.itemName} · {p.use}제</div>
           </Link>
         ) : (
           <div style={{ minWidth: 0, flex: 1 }}><div className="nm">{item.brandName}</div><div className="small muted">현재 DB에서 찾을 수 없음 ({item.registrationNo ?? item.productId})</div></div>
         )}
         {p && <GroupChip product={p} />}
       </div>
-      <div className="small muted">최근 사용일 {lastUse ? formatKo(lastUse) : '기록 없음'}{item.memo ? ` · ${item.memo}` : ''}</div>
       <div className="acts">
+        <span className="meta" style={{ flex: 1, minWidth: 0 }}>최근 사용 <span className="num">{lastUse ? formatKo(lastUse).replace(/ \(.\)$/, '') : '기록 없음'}</span>{item.memo ? ` · ${item.memo}` : ''}</span>
         {!missing && p && <Link className="btn btn-secondary btn-sm" to={`/records/new${qs({ pid: p.id, crop: reg?.crop, target: reg?.target })}`}><CalendarPlus size={17} aria-hidden />방제 기록</Link>}
-        <button className="icon-btn" onClick={onMenu} aria-label={`${item.brandName} 더보기`}><MoreHorizontal size={24} aria-hidden /></button>
+        <button className="icon-btn" style={{ width: 44, height: 44 }} onClick={onMenu} aria-label={`${item.brandName} 더보기`}><MoreHorizontal size={22} aria-hidden /></button>
       </div>
     </div>
   );

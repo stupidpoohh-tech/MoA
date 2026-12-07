@@ -1,12 +1,12 @@
 {
-  "_note": "사진·도식 이미지 목록입니다. 파일은 data/media/ 아래에 두고 경로를 file에 적습니다. 출처(source)가 없는 이미지는 앱에 표시하지 않습니다. 수기 도식화 이미지는 moaDiagrams에 그룹 ID(예: FRAC-카, FRAC-다3, IRAC-4a)로 연결합니다.",
+  "_note": "사진·도식 이미지 목록입니다. 파일은 data/media/ 아래에 두고 경로를 file에 적습니다. 항목: file(파일), source(출처), license(사용 권한), linkedId(연결 작물·대상 ID), alt(대체 텍스트), status(pending|verified), verifiedBy(확인 주체). 출처·사용 권한이 없으면 표시하지 않고, 병해충 사진은 status가 verified일 때만 표시합니다. 수기 도식화 이미지는 moaDiagrams에 그룹 ID(예: FRAC-카, FRAC-다3, IRAC-4a)로 연결합니다.",
   "crops": {
-    "_example_사과": { "file": "crops/apple.jpg", "source": "직접 촬영 또는 출처 표기", "license": "" }
+    "_example_사과": { "file": "crops/apple.jpg", "source": "직접 촬영 또는 출처 표기", "license": "CC BY 4.0 등", "linkedId": "사과", "alt": "가지에 달린 붉은 사과", "status": "verified" }
   },
   "targets": {
-    "_example_겹무늬썩음병": { "file": "targets/ring-rot.jpg", "source": "출처 표기", "license": "" }
+    "_example_겹무늬썩음병": { "file": "targets/ring-rot.jpg", "source": "농촌진흥청 농업기술포털 등", "license": "출처 표기 조건 등", "linkedId": "사과|겹무늬썩음병", "alt": "과실 표면에 겹무늬 모양으로 번진 갈색 병반", "status": "pending", "verifiedBy": "" }
   },
   "moaDiagrams": {
-    "_example_FRAC-카": { "file": "moa/frac-ka.jpg", "author": "작성자 이름", "date": "YYYY-MM-DD", "note": "수기 도식화" }
+    "_example_FRAC-카": { "file": "moa/frac-ka.jpg", "author": "작성자 이름", "date": "YYYY-MM-DD", "note": "수기 도식화", "status": "pending" }
   }
 }

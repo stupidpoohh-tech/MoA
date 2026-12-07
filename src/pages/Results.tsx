@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { ArrowLeftRight, CalendarDays, History, Layers, SlidersHorizontal } from 'lucide-react';
 import { findTarget, getGroup, getProduct, registrationsFor } from '../data/repo';
-import { CropPic, ProductRow } from '../components/product';
+import { CropPhoto, ProductRow } from '../components/product';
 import { AppliedChip, BottomSheet, EmptyState, SearchInput, TopBar, WarningNotice } from '../components/ui';
 import { MoaGroupedView } from '../components/moaMap';
 import { DateSelector } from '../components/DateSelector';
@@ -41,6 +41,7 @@ export default function Results() {
   const t = findTarget(crop, target);
 
   const usedIds = new Set(records.filter((r) => r.crop === crop).map((r) => r.productId));
+  const lastUse = (pid: string) => { const d = records.filter((r) => r.crop === crop && r.productId === pid).map((r) => r.date).sort().pop(); return d ? formatKo(d).replace(/ \(.\)$/, '') : null; };
   const groupIds = [...new Set(base.map((x) => x.product.moaGroupId).filter(Boolean))] as string[];
 
   let items = filterByText(base, q);
@@ -112,11 +113,11 @@ export default function Results() {
       {shown.map(({ product, reg, h, rel }) => (
         <ProductRow key={reg.id} product={product} reg={reg} to={`/product/${encodeURIComponent(product.id)}${ctx}`} owned={owned(product.id)}
           relation={prev ? (product.id === prev.id ? null : rel) : null}
-          extra={<>
+          usedAt={lastUse(product.id)}
+          extra={(prev && product.id === prev.id) || h ? <>
             {prev && product.id === prev.id && <span className="tag">지난번에 쓴 농약</span>}
-            {usedIds.has(product.id) && !(prev && product.id === prev.id) && <span className="tag">이 작물에 기록 있음</span>}
             {h && <div style={{ marginTop: 6 }}><HarvestLine r={h} /></div>}
-          </>} />
+          </> : undefined} />
       ))}
     </div>
   );
@@ -126,7 +127,7 @@ export default function Results() {
       <TopBar title="검색 결과" />
       <div className="page">
         <div className="cond">
-          <span className="pic"><CropPic name={crop} size={24} /></span>
+          <CropPhoto name={crop} size={48} />
           <span className="what">
             <b>{crop} · {target}</b>
             <span>현재 DB 등록 약제 {base.length}개{shown.length !== base.length ? ` 중 ${shown.length}개 표시` : ''}{t ? ` · ${t.type}` : ''}</span>
@@ -181,8 +182,8 @@ export default function Results() {
             )}
 
             <div className="divided" style={{ marginTop: 20 }}>
-              <Link className="row-link" to={`/alternatives${qs({ crop, target, prev: prev?.id, harvest })}`}><ArrowLeftRight size={22} color="#216B45" aria-hidden /><span className="grow"><span className="ttl" style={{ fontSize: 17 }}>지난번과 다른 약 찾기</span></span></Link>
-              <Link className="row-link" to={`/moa${ctx}`}><Layers size={22} color="#216B45" aria-hidden /><span className="grow"><span className="ttl" style={{ fontSize: 17 }}>농약 계열별 보기</span></span></Link>
+              <Link className="row-link" to={`/alternatives${qs({ crop, target, prev: prev?.id, harvest })}`}><ArrowLeftRight size={22} color="#245D40" aria-hidden /><span className="grow"><span className="ttl" style={{ fontSize: 17 }}>지난번과 다른 약 찾기</span></span></Link>
+              <Link className="row-link" to={`/moa${ctx}`}><Layers size={22} color="#245D40" aria-hidden /><span className="grow"><span className="ttl" style={{ fontSize: 17 }}>농약 계열별 보기</span></span></Link>
             </div>
             <p className="xs muted" style={{ marginTop: 14 }}>{CROSS_RESISTANCE_NOTE}</p>
           </div>

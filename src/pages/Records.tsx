@@ -5,8 +5,8 @@ import { getGroup, getProduct } from '../data/repo';
 import type { SprayRecord } from '../store/types';
 import { findRepeats, type RepeatNotice } from '../logic/records';
 import { formatKo, pad, todayISO } from '../logic/dates';
-import { GroupChip } from '../components/moa';
-import { AppliedChip, BottomSheet, EmptyState, Fold, Section, TopBar, showToast } from '../components/ui';
+import { GroupChip, GroupNode, gvar } from '../components/moa';
+import { AppliedChip, BottomSheet, EmptyState, Fold, TopBar, showToast } from '../components/ui';
 import { qs, useQueryState } from '../hooks';
 import { store, useUserData } from '../store/useStore';
 
@@ -42,6 +42,7 @@ export default function Records() {
   const counts = [...chrono.reduce((acc, r) => acc.set(r.productId, { n: (acc.get(r.productId)?.n ?? 0) + 1, name: r.brandName }), new Map<string, { n: number; name: string }>())].sort((a, b) => b[1].n - a[1].n);
   const dayList = byDate.get(sel) ?? [];
   const dates = [...byDate.keys()].sort().reverse();
+  const legend = [...new Set(records.map((r) => groupOfPid(r.productId)).filter(Boolean))].map((gid) => getGroup(gid)!).filter(Boolean);
 
   // 작물 + 구역 + 방제대상 + 시즌별 작용기작 사용 흐름
   const chains = new Map<string, SprayRecord[]>();
@@ -67,11 +68,12 @@ export default function Records() {
             <button key={d} className={`cal-day ${d === today ? 'today' : ''}`} aria-pressed={d === sel} onClick={() => set({ date: d })}
               aria-label={`${formatKo(d)}${byDate.get(d) ? `, 기록 ${byDate.get(d)!.length}건` : ''}`}>
               <span className="num">{Number(d.slice(8))}</span>
-              {byDate.get(d) && <span className="dots">{byDate.get(d)!.slice(0, 3).map((r) => <i key={r.id} style={{ background: d === sel ? undefined : getGroup(groupOfPid(r.productId))?.color }} />)}</span>}
+              {byDate.get(d) && <span className="dots">{[...new Set(byDate.get(d)!.map((r) => groupOfPid(r.productId) ?? '?'))].slice(0, 3).map((gid) => <i key={gid} style={{ background: getGroup(gid)?.color ?? '#8a948d' }} />)}</span>}
             </button>
           ) : <span key={`e${i}`} />)}
         </div>
       </div>
+      {legend.length > 0 && <div className="cal-legend" aria-label="달력 점 색 안내">{legend.map((g) => <span key={g.id}><i style={{ background: g.color }} />{g.domesticCode} 그룹</span>)}<span>· 하루에 여러 그룹이면 점이 여러 개입니다</span></div>}
       <div className="section-head" style={{ marginTop: 16 }}>
         <h2 className="h-sub">{formatKo(sel, true)}</h2>
         <Link className="link-btn" to={`/records/new${qs({ date: sel })}`}><Plus size={18} aria-hidden />이 날 기록</Link>
@@ -84,9 +86,9 @@ export default function Records() {
     <div>
       {dates.length === 0 && records.length > 0 && <p className="muted">조건에 맞는 기록이 없습니다.</p>}
       {dates.map((d) => (
-        <div key={d}>
-          <div className="date-head">{formatKo(d, true)}</div>
-          <div className="divided">{byDate.get(d)!.map((r) => <SprayRecordCard key={r.id} r={r} rep={repeats.get(r.id)} onDelete={() => setDel(r)} />)}</div>
+        <div key={d} className="day">
+          <div className="date" aria-label={formatKo(d, true)}><b className="num">{Number(d.slice(8))}</b><span>{Number(d.slice(5, 7))}월 · {WD[new Date(d + 'T00:00:00').getDay()]}</span></div>
+          <div className="entries">{byDate.get(d)!.map((r) => <SprayRecordCard key={r.id} r={r} rep={repeats.get(r.id)} onDelete={() => setDel(r)} />)}</div>
         </div>
       ))}
     </div>
@@ -114,36 +116,40 @@ export default function Records() {
             </div>
             {applied.length > 0 && <div className="chips" style={{ marginTop: 10 }}>{applied.map((a) => <AppliedChip key={a.key} onRemove={() => set({ [a.key]: null })}>{a.label}</AppliedChip>)}</div>}
 
-            <div className="split" style={{ marginTop: 6 }}>
+            <section className="section" style={{ marginTop: 18 }} aria-labelledby="flow-title">
+              <div className="section-head" style={{ marginBottom: 4 }}><h2 id="flow-title" className="h-sec">작용기작 사용 흐름</h2></div>
+              <p className="small muted" style={{ margin: '0 0 10px' }}>작물·구역·병해충·시즌이 같은 기록을 날짜순으로 이었습니다.</p>
+              {[...chains.entries()].map(([k, list]) => {
+                const [c, fld, tg, ss] = k.split('|');
+                let streak = 1; let maxStreak = 1;
+                for (let i = 1; i < list.length; i++) { const g = groupOfPid(list[i].productId); if (g && g === groupOfPid(list[i - 1].productId)) { streak++; maxStreak = Math.max(maxStreak, streak); } else streak = 1; }
+                return (
+                  <div key={k} className="flow-card">
+                    <div className="ctx">{c} · {tg} <span>{fld ? `· ${fld}` : ''}{ss ? ` · ${ss}` : ''}</span></div>
+                    <ol className="mflow" aria-label="날짜순 작용기작 그룹">
+                      {list.map((r, i) => {
+                        const p = getProduct(r.productId);
+                        const same = i > 0 && groupOfPid(r.productId) && groupOfPid(r.productId) === groupOfPid(list[i - 1].productId);
+                        return (
+                          <li key={r.id} className={same ? 'same' : ''} style={gvar(getGroup(groupOfPid(r.productId))?.color)}>
+                            <GroupNode product={p} />
+                            <span className="d num">{Number(r.date.slice(5, 7))}.{r.date.slice(8)}</span>
+                            <span className="p">{r.brandName}</span>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                    {maxStreak > 1 && <div className="flow-note"><Repeat size={16} aria-hidden style={{ marginTop: 2, flex: 'none' }} /><span>{`같은 작용기작 그룹을 연속 ${maxStreak}회 기록했습니다.`}</span></div>}
+                  </div>
+                );
+              })}
+              <p className="xs muted" style={{ marginTop: 8 }}>기록된 정보만으로 표시하며 실제 저항성 발생 여부를 진단하지 않습니다. 색은 그룹 구분용입니다.</p>
+            </section>
+
+            <div className="split" style={{ marginTop: 26 }}>
               <div className={view === 'cal' ? '' : 'desktop-only'} style={{ minWidth: 0 }}>{calendar}</div>
               <div className={view === 'list' ? '' : 'desktop-only'} style={{ minWidth: 0 }}>{listView}</div>
             </div>
-
-            <Section title="작용기작 사용 흐름">
-              <p className="small muted" style={{ margin: '0 0 6px' }}>작물·구역·병해충·시즌이 같은 기록을 날짜순으로 이었습니다.</p>
-              <div className="divided">
-                {[...chains.entries()].map(([k, list]) => {
-                  const [c, fld, tg, ss] = k.split('|');
-                  let streak = 1; let maxStreak = 1;
-                  for (let i = 1; i < list.length; i++) { const g = groupOfPid(list[i].productId); if (g && g === groupOfPid(list[i - 1].productId)) { streak++; maxStreak = Math.max(maxStreak, streak); } else streak = 1; }
-                  return (
-                    <div key={k} className="rec">
-                      <b style={{ fontSize: 17 }}>{c} · {tg}{fld ? ` · ${fld}` : ''}{ss ? ` · ${ss}` : ''}</b>
-                      <div className="chain">
-                        {list.map((r, i) => (
-                          <span key={r.id} style={{ display: 'contents' }}>
-                            {i > 0 && <ChevronRight className="arrow" size={18} aria-hidden />}
-                            <span className="chain-step">{getProduct(r.productId) ? <GroupChip product={getProduct(r.productId)} /> : <span className="grp">미확인</span>}<small>{formatKo(r.date)} {r.brandName}</small></span>
-                          </span>
-                        ))}
-                      </div>
-                      {maxStreak > 1 && <div className="small" style={{ color: 'var(--warning-text)', fontWeight: 700 }}><Repeat size={15} style={{ verticalAlign: -2 }} aria-hidden />{` 같은 작용기작 그룹을 연속 ${maxStreak}회 기록했습니다.`}</div>}
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="xs muted">기록된 정보만으로 표시하며 실제 저항성 발생 여부를 진단하지 않습니다.</p>
-            </Section>
 
             <div className="section">
               <Fold title="농약별 사용 횟수" count={`${counts.length}종`}>
@@ -181,22 +187,22 @@ export default function Records() {
 export function SprayRecordCard({ r, rep, onDelete, showDate }: { r: SprayRecord; rep?: RepeatNotice; onDelete: () => void; showDate?: boolean }) {
   const p = getProduct(r.productId);
   return (
-    <div className="rec">
+    <div className="rec" style={gvar(getGroup(p?.moaGroupId)?.color)}>
       <div className="top">
         <div style={{ minWidth: 0 }}>
           {showDate && <div className="small muted">{formatKo(r.date, true)}</div>}
           <Link to={p ? `/product/${encodeURIComponent(p.id)}${qs({ crop: r.crop, target: r.target })}` : '#'} className="nm">{r.brandName}</Link>
-          <div className="small muted">{r.crop}{r.field ? ` · ${r.field}` : ''} · {r.target}{r.season ? ` · ${r.season}` : ''}</div>
+          <div className="meta">{r.crop}{r.field ? ` · ${r.field}` : ''} · {r.target}{r.season ? ` · ${r.season}` : ''}</div>
         </div>
         {p && <GroupChip product={p} />}
       </div>
       {r.memo && <div className="small">{r.memo}</div>}
-      {rep && <div className="small" style={{ color: 'var(--warning-text)', fontWeight: 700 }}><Repeat size={15} style={{ verticalAlign: -2 }} aria-hidden />{` 직전 기록과 같은 그룹 · 같은 계열 연속 ${rep.streak}회째`}</div>}
+      {rep && <div className="flow-note" style={{ marginTop: 0 }}><Repeat size={15} style={{ marginTop: 3, flex: 'none' }} aria-hidden /><span>{` 직전 기록과 같은 그룹 · 같은 계열 연속 ${rep.streak}회째`}</span></div>}
       <div className="acts">
-        <Link className="btn btn-secondary btn-sm" to={`/alternatives${qs({ crop: r.crop, target: r.target, prev: r.productId })}`}><ArrowLeftRight size={17} aria-hidden />다른 약 찾기</Link>
+        <Link className="link-btn" style={{ minHeight: 40, padding: '4px 0' }} to={`/alternatives${qs({ crop: r.crop, target: r.target, prev: r.productId })}`}><ArrowLeftRight size={16} aria-hidden />다른 약 찾기</Link>
         <span style={{ flex: 1 }} />
-        <Link className="icon-btn" to={`/records/${encodeURIComponent(r.id)}/edit`} aria-label="기록 수정"><Pencil size={20} aria-hidden /></Link>
-        <button className="icon-btn" style={{ color: 'var(--text-2)' }} aria-label="기록 지우기" onClick={onDelete}><Trash2 size={20} aria-hidden /></button>
+        <Link className="icon-btn" style={{ width: 44, height: 44, color: 'var(--muted)' }} to={`/records/${encodeURIComponent(r.id)}/edit`} aria-label="기록 수정"><Pencil size={18} aria-hidden /></Link>
+        <button className="icon-btn" style={{ width: 44, height: 44, color: 'var(--muted)' }} aria-label="기록 지우기" onClick={onDelete}><Trash2 size={18} aria-hidden /></button>
       </div>
     </div>
   );

@@ -76,7 +76,7 @@ export default function More() {
             <div><dt>버전</dt><dd className="small">{__BUILD_TARGET__ === 'single' ? '제출용 단일 HTML' : '웹 배포판'}</dd></div>
           </dl>
           <Link to="/verify" className="row-link" style={{ marginTop: 6 }}>
-            <FileCheck size={22} color="#216B45" />
+            <FileCheck size={22} color="#245D40" />
             <span className="grow"><span className="ttl" style={{ fontSize: 17 }}>데이터 검증 화면</span><span className="sub">Excel 행수 대조 · 무작위 3개 약제 결과 확인</span></span>
             <ChevronRight className="chev" size={20} />
           </Link>

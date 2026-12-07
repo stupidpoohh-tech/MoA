@@ -5,9 +5,9 @@ import { areaName, getGroup, getProduct, groupOf, registrationsOf } from '../dat
 import type { Product, Registration } from '../data/types';
 import { compareMoa, CROSS_RESISTANCE_NOTE } from '../logic/moa';
 import { norm } from '../logic/text';
-import { BASIS, GroupChip, IntlCode, VerificationTag } from '../components/moa';
+import { BASIS, GroupChip, IntlCode, VerificationTag, gvar } from '../components/moa';
 import { ProductPicker } from '../components/ProductPicker';
-import { FilterChip, Fold, Section, TopBar, WarningNotice } from '../components/ui';
+import { BottomSheet, FilterChip, Fold, Metric, Section, TopBar, WarningNotice } from '../components/ui';
 import { qs, useQueryState } from '../hooks';
 import { SourceText } from './ProductDetail';
 
@@ -19,6 +19,7 @@ export default function Compare() {
   const { get, set } = useQueryState();
   const a = getProduct(get('a'));
   const b = getProduct(get('b'));
+  const [ctxSheet, setCtxSheet] = useState(false);
   const [picking, setPicking] = useState<'a' | 'b' | null>(() => { const k = get('pick'); return k === 'a' || k === 'b' ? k : null; });
 
   // 비교 기준 작물·방제대상: 두 제품 등록정보의 합집합
@@ -69,8 +70,8 @@ export default function Compare() {
 
   const Head = ({ p, side }: { p?: Product; side: 'a' | 'b' }) =>
     p ? (
-      <div className="cmp-head">
-        <span className="xs muted" style={{ fontWeight: 600 }}>{side === 'a' ? '첫 번째 농약' : '두 번째 농약'}</span>
+      <div className="cmp-head" style={gvar(groupOf(p)?.color)}>
+        <span className="who">{side === 'a' ? '첫 번째 농약' : '두 번째 농약'}</span>
         <Link to={`/product/${encodeURIComponent(p.id)}${qs({ crop, target })}`} className="nm">{p.brandName}</Link>
         <span className="small muted">{p.itemName}</span>
         <GroupChip product={p} />
@@ -80,7 +81,7 @@ export default function Compare() {
         </span>
       </div>
     ) : (
-      <button className="cmp-head" onClick={() => setPicking(side)} style={{ display: 'grid', placeItems: 'center', border: '1.5px dashed var(--border-strong)', color: 'var(--primary)', fontWeight: 700, fontSize: 17 }}>
+      <button className="cmp-head empty" onClick={() => setPicking(side)} style={{ fontSize: 16.5 }}>
         <span style={{ display: 'grid', justifyItems: 'center', gap: 6 }}><Plus size={28} aria-hidden />{side === 'a' ? '첫 번째 농약 고르기' : '두 번째 농약 고르기'}</span>
       </button>
     );
@@ -99,16 +100,17 @@ export default function Compare() {
         {a && b ? (
           <>
             {ctxs.length > 0 && (
-              <div style={{ marginTop: 18 }}>
-                <div className="small" style={{ fontWeight: 700, marginBottom: 8 }}>비교 기준 작물·병해충</div>
-                <div className="chips">
-                  {ctxs.map((c) => <FilterChip key={`${c.crop}|${c.target}`} pressed={c.crop === crop && c.target === target} onClick={() => set({ crop: c.crop, target: c.target })}>{c.crop} · {c.target}</FilterChip>)}
+              <>
+                <div className="basis-bar">
+                  <span className="what"><span className="xs muted" style={{ display: 'block' }}>비교 기준 작물·병해충</span><b>{crop} · {target}</b></span>
+                  {ctxs.length > 1 && <button className="btn btn-secondary btn-sm" onClick={() => setCtxSheet(true)}>변경</button>}
                 </div>
                 {!both && <div style={{ marginTop: 10 }}><WarningNotice>두 농약이 함께 등록된 작물·병해충을 현재 DB에서 확인할 수 없습니다. 사용 기준 항목은 각자의 등록정보가 있을 때만 표시됩니다.</WarningNotice></div>}
                 {both && (!ra || !rb) && <div style={{ marginTop: 10 }}><WarningNotice tone="info">현재 DB에서 {!ra ? a.brandName : b.brandName}의 {crop} · {target} 등록정보를 확인할 수 없습니다.</WarningNotice></div>}
-              </div>
+              </>
             )}
 
+            <div className="cmp-cols" style={{ ['--ga' as string]: groupOf(a)?.color, ['--gb' as string]: groupOf(b)?.color }}>
             <Section title="핵심 비교">
               <div className="key-rows">
                 <div className="key-row">
@@ -118,7 +120,7 @@ export default function Compare() {
                 {moaVerdict && (
                   <div className="key-row">
                     <div className="lbl">작용기작 그룹<span className={`verdict ${moaVerdict.cls}`} style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}><moaVerdict.Ic size={16} aria-hidden />{cmp!.relation === 'different' ? '다름' : cmp!.relation === 'same' ? '같음' : '확인 필요'}</span></div>
-                    <div style={{ fontWeight: 700, fontSize: 17 }}>{moaVerdict.text}</div>
+                    <div className="lead">{moaVerdict.text}</div>
                     <div className="vals"><div><GroupChip product={a} /></div><div><GroupChip product={b} /></div></div>
                     <div className="small muted">{cmp!.reasons.join(' ')}</div>
                     <div className="basis">{cmp!.verified ? 'DB 기재 코드 기준 · 공식 자료 대조 완료' : BASIS}</div>
@@ -130,16 +132,16 @@ export default function Compare() {
                 </div>
                 <div className="key-row">
                   <div className="lbl">수확 며칠 전까지{verdict(eq(ra?.usageLimit.preHarvestDays, rb?.usageLimit.preHarvestDays))}</div>
-                  <div className="vals num" style={{ fontSize: 19, fontWeight: 700 }}>
-                    <div>{regCell(ra, (r) => (r.usageLimit.preHarvestDays != null ? `${r.usageLimit.preHarvestDays}일 전` : '추가 확인 필요'))}</div>
-                    <div>{regCell(rb, (r) => (r.usageLimit.preHarvestDays != null ? `${r.usageLimit.preHarvestDays}일 전` : '추가 확인 필요'))}</div>
+                  <div className="vals num">
+                    <div>{regCell(ra, (r) => <Metric size="md" value={r.usageLimit.preHarvestDays} unit="일 전까지" na="추가 확인 필요" />)}</div>
+                    <div>{regCell(rb, (r) => <Metric size="md" value={r.usageLimit.preHarvestDays} unit="일 전까지" na="추가 확인 필요" />)}</div>
                   </div>
                 </div>
                 <div className="key-row">
                   <div className="lbl">최대 사용 횟수{verdict(eq(ra?.usageLimit.maxApplications, rb?.usageLimit.maxApplications))}</div>
-                  <div className="vals num" style={{ fontSize: 19, fontWeight: 700 }}>
-                    <div>{regCell(ra, (r) => (r.usageLimit.maxApplications != null ? `${r.usageLimit.maxApplications}회` : '추가 확인 필요'))}</div>
-                    <div>{regCell(rb, (r) => (r.usageLimit.maxApplications != null ? `${r.usageLimit.maxApplications}회` : '추가 확인 필요'))}</div>
+                  <div className="vals num">
+                    <div>{regCell(ra, (r) => <Metric size="md" value={r.usageLimit.maxApplications} unit="회 이내" na="추가 확인 필요" />)}</div>
+                    <div>{regCell(rb, (r) => <Metric size="md" value={r.usageLimit.maxApplications} unit="회 이내" na="추가 확인 필요" />)}</div>
                   </div>
                 </div>
                 <div className="key-row">
@@ -170,6 +172,7 @@ export default function Compare() {
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}><span className="small">{b.brandName}</span><VerificationTag group={groupOf(b)} /><IntlCode product={b} /></div>
               <p className="xs muted" style={{ margin: 0 }}>{CROSS_RESISTANCE_NOTE}</p>
             </div>
+            </div>
           </>
         ) : (
           <p className="muted" style={{ marginTop: 16 }}>비교할 농약 두 개를 골라 주세요. 상표명 검색, 포장지 촬영, 내 농약 창고, 방제 기록에서 고를 수 있습니다.</p>
@@ -177,6 +180,11 @@ export default function Compare() {
       </div>
       <ProductPicker open={picking !== null} onClose={() => setPicking(null)} initialTab={get('pick') ? 'inventory' : 'search'} onPick={(id) => set({ [picking ?? 'a']: id, pick: null })}
         title={picking === 'b' ? '두 번째 농약' : '첫 번째 농약'} returnParam={picking ?? 'a'} crop={crop} target={target} excludeId={picking === 'a' ? b?.id : a?.id} />
+      <BottomSheet open={ctxSheet} onClose={() => setCtxSheet(false)} title="비교 기준 작물·병해충">
+        <div className="chips">
+          {ctxs.map((c) => <FilterChip key={`${c.crop}|${c.target}`} pressed={c.crop === crop && c.target === target} onClick={() => { set({ crop: c.crop, target: c.target }); setCtxSheet(false); }}>{c.crop} · {c.target}</FilterChip>)}
+        </div>
+      </BottomSheet>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { evaluateHarvest, harvestLabel, type HarvestStatus } from '../logic/harv
 import { diffDays, formatKo, todayISO } from '../logic/dates';
 import { DateSelector } from '../components/DateSelector';
 import { HarvestLine } from '../components/harvest';
-import { CropPic, ProductRow } from '../components/product';
+import { CropPhoto, ProductRow } from '../components/product';
 import { EmptyState, TopBar } from '../components/ui';
 import { qs, useOwned, useQueryState } from '../hooks';
 import { store, useUserData } from '../store/useStore';
@@ -32,7 +32,7 @@ export default function Harvest() {
       <div className="page narrow">
         {crop && target ? (
           <div className="cond">
-            <span className="pic"><CropPic name={crop} size={24} /></span>
+            <CropPhoto name={crop} size={48} />
             <span className="what"><b>{crop} · {target}</b><span>작물·병해충</span></span>
             <Link className="btn btn-secondary btn-sm" to={`/find${qs({ crop, target, next: 'harvest', harvest: valid })}`}>변경</Link>
           </div>
@@ -44,13 +44,13 @@ export default function Harvest() {
         )}
 
         <section className="section" style={{ marginTop: 20 }}>
-          <h2 className="question">수확까지 며칠 남았나요?</h2>
-          {valid && (
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 12, margin: '0 0 12px' }}>
-              <span className="num" style={{ fontSize: 44, fontWeight: 800, color: 'var(--primary-dark)', lineHeight: 1 }}>D-{diffDays(today, valid)}</span>
-              <span className="muted">{formatKo(valid, true)} 수확</span>
+          {valid ? (
+            <div className="dday" aria-label={`수확까지 ${diffDays(today, valid)}일 남음`}>
+              <div className="eyebrow" style={{ margin: 0 }}>수확까지</div>
+              <div className="d num">D-{diffDays(today, valid)}</div>
+              <div className="when">{formatKo(valid, true).replace(/ \(.\)$/, '')} 예정</div>
             </div>
-          )}
+          ) : <h2 className="question">수확까지 며칠 남았나요?</h2>}
           <DateSelector value={valid} onChange={(iso) => { set({ harvest: iso }); if (iso) store.setPrefs({ harvestDate: iso }); }} />
         </section>
 
@@ -68,7 +68,7 @@ export default function Harvest() {
               if (!list.length) return null;
               return (
                 <section key={s} className="section" style={{ marginTop: 22 }}>
-                  <h2 className="h-sub">{harvestLabel[s]} <span className="muted num">{list.length}</span></h2>
+                  <h2 className="h-sub" style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span className={`hdot ${s}`} aria-hidden />{harvestLabel[s]} <span className="muted num">{list.length}</span></h2>
                   <div className="divided" style={{ marginTop: 6 }}>
                     {list.map(({ product, reg, h }) => (
                       <ProductRow key={reg.id} product={product} reg={reg} owned={owned(product.id)} to={`/product/${encodeURIComponent(product.id)}${ctx}`}

@@ -7,7 +7,7 @@
 |---|---|---|---|
 | ![](docs/screenshots/after/390x844/01-home-new.png) | ![](docs/screenshots/after/390x844/04-results.png) | ![](docs/screenshots/after/390x844/05-detail.png) | ![](docs/screenshots/after/390x844/06-alternatives.png) |
 
-화면 디자인과 변경 내역은 [`docs/design-changes.md`](docs/design-changes.md)에 정리했습니다(개선 전후 비교, 5개 화면 크기 캡처, 반응형·기능 점검 결과).
+화면 디자인과 변경 내역은 [`docs/design-v2.md`](docs/design-v2.md)(2차 고도화: 디자인 시스템, 평가, 필요한 사진 목록)와 [`docs/design-changes.md`](docs/design-changes.md)(1차 개선)에 정리했습니다.
 
 ## 주요 기능
 
@@ -115,7 +115,8 @@ npm run dev
 - [`reports/data-validation.md`](reports/data-validation.md) — 데이터 변환·검증(행수 대조, 과제 조건, 검토 항목)
 - [`reports/unit-test-results.md`](reports/unit-test-results.md) — 단위 테스트 38개
 - [`reports/e2e-results.md`](reports/e2e-results.md) — 브라우저 시나리오 A~E, 저장·백업, 반응형 5개 너비, 첫 화면 발견성
-- [`docs/design-changes.md`](docs/design-changes.md) — UI/UX 개선 내역, 전후 비교, 필요한 이미지·데이터
+- [`docs/design-v2.md`](docs/design-v2.md) — 2차 디자인 고도화: 디자인 시스템, 화면별 변경, 평가, 필요한 사진·데이터
+- [`docs/design-changes.md`](docs/design-changes.md) — 1차 UI/UX 개선 내역, 전후 비교
 - [`docs/outstanding.md`](docs/outstanding.md) — 미구현·추가 확인 필요 항목
 
 ## 폴더 구조

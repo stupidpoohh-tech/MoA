@@ -95,7 +95,7 @@ await step('시나리오 B: 반복 기록 안내 → 다른 농약 찾기 → �
   await page.waitForSelector('text=지난번에 쓴 농약');
   const t = await text();
   assert(t.includes('부패왕') && t.includes('지난번과 같은 작용기작'), '지난 약·같은 그룹 표시');
-  assert(t.includes('현재 DB에는 다른 작용기작 그룹의 약제가 없습니다.') && t.includes('이는 전체 등록 농약에 다른 작용기작의 약제가 없다는 의미가 아닙니다.'), '빈 상태 안내');
+  assert(t.includes('현재 DB에서는 다른 그룹의 약제를 찾지 못했습니다.') && t.includes('공식 등록정보에서 추가로 확인할 수 있습니다.') && (t.match(/찾지 못했습니다/g) || []).length === 1, '빈 상태 안내');
   assert(t.includes('DB 기재 코드 기준 · 공식 자료 대조 전'), '판단 근거 표시');
   await shot('07-alternatives');
   await page.goto(page.url() + '&harvest=2099-01-01');
@@ -249,8 +249,10 @@ const SCREENS = [
 const AFTER = join(ROOT, 'docs/screenshots/after');
 const disc = [];
 const inView = (sel, vh) => page2 => page2.evaluate(([s, h]) => {
-  const navTop = window.innerWidth >= 960 ? h : document.querySelector('.bottom-nav').getBoundingClientRect().top;
-  return [...document.querySelectorAll(s)].map((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top >= 0 && r.bottom <= navTop + 0.5; });
+  const nav = document.querySelector('.bottom-nav');
+  const navTop = window.innerWidth >= 960 || !nav || nav.getBoundingClientRect().height === 0 ? h : nav.getBoundingClientRect().top;
+  // 의도적으로 숨긴 요소(예: 데스크톱의 홈 버튼)는 제외하고, 보이는 요소가 모두 첫 화면 안에 있어야 한다
+  return [...document.querySelectorAll(s)].filter((e) => e.getBoundingClientRect().width > 0).map((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= navTop + 0.5; });
 }, [sel, vh]);
 for (const [w, h] of SIZES) {
   const dir = join(AFTER, `${w}x${h}`);
@@ -275,7 +277,7 @@ for (const [w, h] of SIZES) {
         '04-results': ['.cond-btn', '.toolbar .seg', w < 1200 ? '.filter-btn' : 'aside .filter-group'],
         '03-find': ['.bottom-actions .btn'],
         '05-detail': ['.bottom-actions .btn', '.core-kv .kv'],
-        '08-scan': ['.camera-box', '.btn-primary'],
+        '08-scan': ['.scan-stage', '.btn-primary'],
         '10-inventory': ['.stats', '.seg'],
         '11-records-list': ['.filter-btn', '.topbar .btn'],
       }[name];

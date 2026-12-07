@@ -1,7 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { Layers, TriangleAlert } from 'lucide-react';
 import { areaEasy, areaName, getGroup, productsOfGroup, registrationsOf } from '../data/repo';
-import { DiagramSlot, GroupChip, VerificationTag } from '../components/moa';
+import { DiagramSlot, GroupChip, GroupNode, VerificationTag, gvar } from '../components/moa';
 import { ProductRow } from '../components/product';
 import { EmptyState, Fold, Section, TopBar } from '../components/ui';
 import { qs, useOwned, useQueryState } from '../hooks';
@@ -29,29 +29,41 @@ export default function MoaGroupPage() {
   return (
     <>
       <TopBar title="작용기작 알아보기" />
-      <div className="page narrow" style={{ paddingTop: 18 }}>
-        <GroupChip group={g} size="lg" />
-        <h2 className="h-page" style={{ marginTop: 10 }}>{g.names[0] ?? '이름 미기재'}</h2>
-        <div className="muted small" style={{ marginTop: 2 }}>{areaName(g.area)} · {SYS[g.system]}</div>
-
-        <div className="box" style={{ marginTop: 16, borderLeft: `6px solid ${g.color}` }}>
-          <div className="small" style={{ fontWeight: 700, color: 'var(--text-2)' }}>쉽게 말하면</div>
-          <p style={{ margin: '4px 0 0', fontSize: 18 }}>{areaEasy(g.area) || '쉬운 설명이 아직 준비되지 않았습니다.'}</p>
-        </div>
-
-        <Section title="그룹 정보">
-          <dl className="rows">
-            <div><dt>국내 코드</dt><dd>{g.domesticCode}</dd></div>
-            <div><dt>국제 코드</dt><dd>{g.internationalCodes.join(', ') || '미확인'} <span className="xs muted">({g.system})</span>{g.internationalCodes.length > 1 && <div className="xs muted">국내 코드가 같은 약제들이 국제 코드에서는 나뉘어 표기됩니다.</div>}</dd></div>
-            <div><dt>작용 영역</dt><dd>{areaName(g.area)} <span className="xs muted">(상위 영역)</span></dd></div>
-            <div><dt>작용기작</dt><dd>{g.names.join(' / ') || '미기재'}</dd></div>
-            <div><dt>작용점</dt><dd>{g.sitesOfAction.join(' / ') || '미기재'}</dd></div>
-            <div><dt>확인 상태</dt><dd><VerificationTag group={g} />{g.verification.status !== 'pending' && <div className="xs muted">{g.verification.source} · {g.verification.checkedAt} · {g.verification.checkedBy}</div>}</dd></div>
-          </dl>
-        </Section>
+      <div className="page narrow" style={{ paddingTop: 16 }}>
+        <header className="moa-panel" style={gvar(g.color)}>
+          <div className="top">
+            <GroupNode group={g} size="lg" />
+            <div style={{ minWidth: 0 }}>
+              <GroupChip group={g} />
+              <h2 className="h-page" style={{ marginTop: 6 }}>{g.names[0] ?? '이름 미기재'}</h2>
+              <div className="sys">{areaName(g.area)} · {SYS[g.system]}</div>
+            </div>
+          </div>
+          <div className="body">
+            <div>
+              <div className="eyebrow">쉽게 말하면</div>
+              <p className="easy" style={{ margin: 0, fontSize: 17.5 }}>{areaEasy(g.area) || '쉬운 설명이 아직 준비되지 않았습니다.'}</p>
+            </div>
+          </div>
+        </header>
 
         <Section title="작용기작 도식">
           <DiagramSlot groupId={g.id} />
+        </Section>
+
+        <Section title="핵심 작용 부위">
+          <p style={{ margin: 0, fontSize: 17 }}>{g.sitesOfAction.join(' / ') || '미기재'}</p>
+          {g.names.length > 1 && <p className="small muted" style={{ margin: '4px 0 0' }}>작용기작: {g.names.join(' / ')}</p>}
+          <div className="moa-panel" style={{ ...gvar(g.color), marginTop: 14, borderRadius: 'var(--r-lg)' }}>
+            <div className="body" style={{ padding: 14 }}>
+              <div className="facts">
+                <div><div className="k">국내 코드</div><div className="v num" style={{ fontSize: 19, fontWeight: 650 }}>{g.domesticCode}</div></div>
+                <div><div className="k">국제 코드 ({g.system})</div><div className="v num" style={{ fontSize: 19, fontWeight: 650 }}>{g.internationalCodes.join(', ') || '미확인'}</div></div>
+              </div>
+              {g.internationalCodes.length > 1 && <div className="xs muted">국내 코드가 같은 약제들이 국제 코드에서는 나뉘어 표기됩니다.</div>}
+              <div className="xs muted">상위 작용 영역: {areaName(g.area)}</div>
+            </div>
+          </div>
         </Section>
 
         <Section title={crop && target ? `${crop} · ${target} 등록 약제 ${here.length}개` : `이 그룹의 농약 ${products.length}개`}>
@@ -64,6 +76,11 @@ export default function MoaGroupPage() {
               <div className="divided" style={{ marginTop: 6 }}>{others.map((p) => <ProductRow key={p.id} product={p} reg={registrationsOf(p.id)[0]} owned={owned(p.id)} to={`/product/${encodeURIComponent(p.id)}`} />)}</div>
             </>
           )}
+        </Section>
+
+        <Section title="확인 상태">
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}><VerificationTag group={g} />{g.verification.status !== 'pending' && <span className="xs muted">{g.verification.source} · {g.verification.checkedAt} · {g.verification.checkedBy}</span>}</div>
+          <p className="xs muted" style={{ margin: '6px 0 0' }}>{VERIFY_NOTE}</p>
         </Section>
 
         <section className="section">

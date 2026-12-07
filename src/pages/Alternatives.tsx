@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeftRight, CalendarDays, CircleHelp, ExternalLink, History, Repeat, TriangleAlert } from 'lucide-react';
-import { getGroup, getProduct, registrationFor, registrationsFor } from '../data/repo';
+import { getGroup, getProduct, groupOf, registrationFor, registrationsFor } from '../data/repo';
 import { compareMoa, CROSS_RESISTANCE_NOTE, VERIFY_NOTE, type Relation } from '../logic/moa';
 import { evaluateHarvest } from '../logic/harvest';
 import { formatKo, todayISO } from '../logic/dates';
 import { josa } from '../logic/text';
-import { CropPic, ProductRow } from '../components/product';
-import { BASIS, GroupChip, VerificationTag } from '../components/moa';
+import { CropPhoto, ProductRow } from '../components/product';
+import { BASIS, GroupChip, GroupNode, VerificationTag, gvar } from '../components/moa';
 import { ProductPicker } from '../components/ProductPicker';
 import { BottomSheet, Fold, TopBar, WarningNotice } from '../components/ui';
 import { DateSelector } from '../components/DateSelector';
@@ -54,7 +54,7 @@ export default function Alternatives() {
         {/* 조건 블록 */}
         {crop && target ? (
           <div className="cond">
-            <span className="pic"><CropPic name={crop} size={24} /></span>
+            <CropPhoto name={crop} size={48} />
             <span className="what"><b>{crop} · {target}</b><span>작물·병해충</span></span>
             <Link className="btn btn-secondary btn-sm" to={`/find${qs({ crop, target, next: 'alternatives', prev: prevId, harvest })}`}>변경</Link>
           </div>
@@ -66,18 +66,23 @@ export default function Alternatives() {
         )}
 
         {prev ? (
-          <div className="cond-btns" style={{ gridTemplateColumns: crop && target ? '1.4fr 1fr' : '1fr' }}>
-            <button type="button" className="cond-btn set" onClick={() => setPicker(true)} aria-label={`지난번에 쓴 농약 ${prev.brandName}, 바꾸기`}>
-              <span className="l"><History size={15} aria-hidden />지난번에 쓴 농약</span>
-              <span className="v" style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>{prev.brandName} <GroupChip product={prev} /></span>
-            </button>
+          <section className="prev-hero" style={gvar(groupOf(prev)?.color)} aria-label="지난번에 쓴 농약">
+            <div className="row">
+              <GroupNode product={prev} size="lg" />
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div className="eyebrow" style={{ margin: 0, display: 'flex', alignItems: 'center', gap: 5 }}><History size={14} aria-hidden />지난번에 쓴 농약</div>
+                <div className="nm">{prev.brandName}</div>
+                <GroupChip product={prev} />
+              </div>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setPicker(true)} aria-label={`지난번에 쓴 농약 ${prev.brandName}, 바꾸기`}>바꾸기</button>
+            </div>
             {crop && target && (
-              <button type="button" className={`cond-btn ${harvest ? 'set' : ''}`} onClick={() => setDateSheet(true)}>
+              <button type="button" className={`cond-btn ${harvest ? 'set' : ''}`} onClick={() => setDateSheet(true)} style={{ width: '100%', minHeight: 50 }}>
                 <span className="l"><CalendarDays size={15} aria-hidden />수확 예정일</span>
                 <span className="v">{harvest ? formatKo(harvest) : '고르기'}</span>
               </button>
             )}
-          </div>
+          </section>
         ) : (
           <div style={{ marginTop: 18, display: 'grid', gap: 10 }}>
             <h2 className="question" style={{ marginBottom: 0 }}>지난번에 쓴 농약은 무엇인가요?</h2>
@@ -96,29 +101,28 @@ export default function Alternatives() {
 
         {prev && crop && target && (
           <>
-            <div className="box" style={{ marginTop: 18 }}>
-              <div style={{ fontSize: 20, fontWeight: 700 }}>지난번과 다른 작용기작 그룹 <span className="num">{diffGroups}개</span>{diff.length > 0 && <span className="muted" style={{ fontSize: 16, fontWeight: 600 }}> · 약제 {diff.length}개</span>}</div>
-              <div className="basis" style={{ marginTop: 4 }}>{BASIS}</div>
+            <section className={`alt-summary ${diff.length === 0 ? 'none' : ''}`} aria-live="polite">
+              <div className="cnt-line"><span>다른 작용기작 그룹</span><span className="metric md"><b>{diffGroups}</b><span>개</span></span>{diff.length > 0 && <span className="muted small">· 약제 {diff.length}개</span>}</div>
+              {diff.length === 0 && (
+                <>
+                  <p style={{ margin: '6px 0 0', fontSize: 16.5, fontWeight: 600 }}>현재 DB에서는 다른 그룹의 약제를 찾지 못했습니다.</p>
+                  <p className="small muted" style={{ margin: '2px 0 12px' }}>공식 등록정보에서 추가로 확인할 수 있습니다.</p>
+                  <a className="btn btn-secondary btn-sm" href={OFFICIAL_URL} target="_blank" rel="noreferrer">공식 등록정보 확인<ExternalLink size={16} aria-hidden /></a>
+                </>
+              )}
+              <div className="basis" style={{ marginTop: 10 }}>{BASIS}</div>
               {okOnly && <div className="xs muted" style={{ marginTop: 4 }}>수확 전 사용일수 조건 충족 약만 보는 중</div>}
-            </div>
+            </section>
 
             {ORDER.map((rel) => {
               const list = candidates.filter((c) => c.cmp.relation === rel);
               const Ic = ICON[rel];
-              if (rel !== 'different' && list.length === 0) return null;
+              if (list.length === 0) return null;
               return (
-                <section key={rel} className="section">
-                  <h2 className="h-sec" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ic size={22} aria-hidden color={rel === 'same' ? '#8a3f05' : '#59665D'} />{TITLE[rel]} <span className="muted num" style={{ fontWeight: 600 }}>{list.length}</span></h2>
+                <section key={rel} className="section alt-sec" style={rel === 'different' ? undefined : gvar(rel === 'same' ? groupOf(prev)?.color : undefined)}>
+                  <h2 className="h-sec" style={{ display: 'flex', gap: 8, alignItems: 'center' }}><Ic size={22} aria-hidden color={rel === 'same' ? '#8a3f05' : '#5B665E'} />{TITLE[rel]} <span className="muted num" style={{ fontWeight: 600 }}>{list.length}</span></h2>
                   {rel === 'same' && <p className="small muted" style={{ margin: '4px 0 0' }}>이어서 쓰면 저항성 관리에 불리할 수 있습니다.</p>}
-                  {list.length === 0 ? (
-                    <div className="empty" style={{ textAlign: 'left', marginTop: 10 }}>
-                      <h3>현재 DB에는 다른 작용기작 그룹의 약제가 없습니다.</h3>
-                      <p>이는 전체 등록 농약에 다른 작용기작의 약제가 없다는 의미가 아닙니다. {crop} · {target}의 최신 등록 농약은 공식 등록정보에서 확인해 주세요.</p>
-                      <div className="btn-row" style={{ justifyContent: 'flex-start' }}>
-                        <a className="btn btn-secondary" href={OFFICIAL_URL} target="_blank" rel="noreferrer">공식 등록정보 확인하기<ExternalLink size={17} aria-hidden /></a>
-                      </div>
-                    </div>
-                  ) : (
+                  {(
                     <div className="divided" style={{ marginTop: 6 }}>
                       {list.map(({ product, reg, cmp, h }) => (
                         <ProductRow key={reg.id} product={product} reg={reg} owned={owned(product.id)} relation={rel}
@@ -130,7 +134,7 @@ export default function Alternatives() {
                       ))}
                     </div>
                   )}
-                  {list.length > 0 && (
+                  {(
                     <div className="chips" style={{ marginTop: 8 }}>
                       {list.map(({ product }) => <Link key={product.id} className="link-btn" to={`/compare${qs({ a: prev.id, b: product.id, crop, target })}`}>{josa(prev.brandName, '과/와')} {product.brandName} 자세히 비교</Link>)}
                     </div>

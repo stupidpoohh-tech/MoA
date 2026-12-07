@@ -73,7 +73,7 @@ export interface MoaGroup {
 
 export interface Crop { id: string; name: string }
 export interface Target { id: string; crop: string; name: string; type: Registration['targetType']; registrationIds: string[] }
-export interface MediaItem { file: string; src: string; source?: string; license?: string; author?: string; date?: string; note?: string }
+export interface MediaItem { file: string; src: string; source?: string; license?: string; linkedId?: string; alt?: string; status?: "pending" | "verified"; verifiedBy?: string; author?: string; date?: string; note?: string }
 
 export interface Db {
   meta: {

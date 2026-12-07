@@ -337,6 +337,9 @@ function resolveMedia(section) {
     const file = join(MEDIA_DIR, v.file || '');
     if (!v.file || !existsSync(file)) { issue('warn', 'MEDIA_MISSING', `이미지 파일이 없습니다: ${section}/${k} → data/media/${v.file}`); continue; }
     if (section !== 'moaDiagrams' && !v.source) { issue('warn', 'MEDIA_NO_SOURCE', `출처가 없는 이미지는 표시하지 않습니다: ${section}/${k}`); continue; }
+    if (section !== 'moaDiagrams' && !v.license) { issue('warn', 'MEDIA_NO_LICENSE', `사용 권한(license)이 없는 이미지는 표시하지 않습니다: ${section}/${k}`); continue; }
+    // 병해충 사진은 전문가 또는 공식 자료로 확인된 경우에만 표시한다(사진은 진단 근거가 아님)
+    if (section === 'targets' && v.status !== 'verified') { issue('warn', 'MEDIA_UNVERIFIED', `확인 전 병해충 사진은 표시하지 않습니다: ${section}/${k} (status: ${v.status || '미기재'})`); continue; }
     let src;
     if (INLINE) src = `data:${mime[extname(file).toLowerCase()] || 'application/octet-stream'};base64,${readFileSync(file).toString('base64')}`;
     else { const dest = join(PUBLIC_MEDIA, v.file); mkdirSync(dirname(dest), { recursive: true }); copyFileSync(file, dest); src = `media/${v.file}`; }

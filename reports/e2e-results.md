@@ -82,14 +82,14 @@
 |---|---|---|---|---|
 | 360×800 | 01-home-new | `.search-input input` | 1 | 예 |
 | 360×800 | 01-home-new | `.hero-card` | 2 | 예 |
-| 360×800 | 01-home-new | `.tile` | 2 | 예 |
+| 360×800 | 01-home-new | `.tile` | 4 | 예 |
 | 360×800 | 03-find | `.bottom-actions .btn` | 1 | 예 |
 | 360×800 | 04-results | `.cond-btn` | 2 | 예 |
 | 360×800 | 04-results | `.toolbar .seg` | 1 | 예 |
 | 360×800 | 04-results | `.filter-btn` | 1 | 예 |
-| 360×800 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 360×800 | 05-detail | `.bottom-actions .btn` | 3 | 예 |
 | 360×800 | 05-detail | `.core-kv .kv` | 4 | 예 |
-| 360×800 | 08-scan | `.camera-box` | 1 | 예 |
+| 360×800 | 08-scan | `.scan-stage` | 1 | 예 |
 | 360×800 | 08-scan | `.btn-primary` | 1 | 예 |
 | 360×800 | 10-inventory | `.stats` | 1 | 예 |
 | 360×800 | 10-inventory | `.seg` | 1 | 예 |
@@ -97,14 +97,14 @@
 | 360×800 | 11-records-list | `.topbar .btn` | 1 | 예 |
 | 390×844 | 01-home-new | `.search-input input` | 1 | 예 |
 | 390×844 | 01-home-new | `.hero-card` | 2 | 예 |
-| 390×844 | 01-home-new | `.tile` | 2 | 예 |
+| 390×844 | 01-home-new | `.tile` | 4 | 예 |
 | 390×844 | 03-find | `.bottom-actions .btn` | 1 | 예 |
 | 390×844 | 04-results | `.cond-btn` | 2 | 예 |
 | 390×844 | 04-results | `.toolbar .seg` | 1 | 예 |
 | 390×844 | 04-results | `.filter-btn` | 1 | 예 |
-| 390×844 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 390×844 | 05-detail | `.bottom-actions .btn` | 3 | 예 |
 | 390×844 | 05-detail | `.core-kv .kv` | 4 | 예 |
-| 390×844 | 08-scan | `.camera-box` | 1 | 예 |
+| 390×844 | 08-scan | `.scan-stage` | 1 | 예 |
 | 390×844 | 08-scan | `.btn-primary` | 1 | 예 |
 | 390×844 | 10-inventory | `.stats` | 1 | 예 |
 | 390×844 | 10-inventory | `.seg` | 1 | 예 |
@@ -112,14 +112,14 @@
 | 390×844 | 11-records-list | `.topbar .btn` | 1 | 예 |
 | 430×932 | 01-home-new | `.search-input input` | 1 | 예 |
 | 430×932 | 01-home-new | `.hero-card` | 2 | 예 |
-| 430×932 | 01-home-new | `.tile` | 2 | 예 |
+| 430×932 | 01-home-new | `.tile` | 4 | 예 |
 | 430×932 | 03-find | `.bottom-actions .btn` | 1 | 예 |
 | 430×932 | 04-results | `.cond-btn` | 2 | 예 |
 | 430×932 | 04-results | `.toolbar .seg` | 1 | 예 |
 | 430×932 | 04-results | `.filter-btn` | 1 | 예 |
-| 430×932 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 430×932 | 05-detail | `.bottom-actions .btn` | 3 | 예 |
 | 430×932 | 05-detail | `.core-kv .kv` | 4 | 예 |
-| 430×932 | 08-scan | `.camera-box` | 1 | 예 |
+| 430×932 | 08-scan | `.scan-stage` | 1 | 예 |
 | 430×932 | 08-scan | `.btn-primary` | 1 | 예 |
 | 430×932 | 10-inventory | `.stats` | 1 | 예 |
 | 430×932 | 10-inventory | `.seg` | 1 | 예 |
@@ -127,14 +127,14 @@
 | 430×932 | 11-records-list | `.topbar .btn` | 1 | 예 |
 | 768×1024 | 01-home-new | `.search-input input` | 1 | 예 |
 | 768×1024 | 01-home-new | `.hero-card` | 2 | 예 |
-| 768×1024 | 01-home-new | `.tile` | 2 | 예 |
+| 768×1024 | 01-home-new | `.tile` | 4 | 예 |
 | 768×1024 | 03-find | `.bottom-actions .btn` | 1 | 예 |
 | 768×1024 | 04-results | `.cond-btn` | 2 | 예 |
 | 768×1024 | 04-results | `.toolbar .seg` | 1 | 예 |
 | 768×1024 | 04-results | `.filter-btn` | 1 | 예 |
-| 768×1024 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
+| 768×1024 | 05-detail | `.bottom-actions .btn` | 3 | 예 |
 | 768×1024 | 05-detail | `.core-kv .kv` | 4 | 예 |
-| 768×1024 | 08-scan | `.camera-box` | 1 | 예 |
+| 768×1024 | 08-scan | `.scan-stage` | 1 | 예 |
 | 768×1024 | 08-scan | `.btn-primary` | 1 | 예 |
 | 768×1024 | 10-inventory | `.stats` | 1 | 예 |
 | 768×1024 | 10-inventory | `.seg` | 1 | 예 |
@@ -142,14 +142,14 @@
 | 768×1024 | 11-records-list | `.topbar .btn` | 1 | 예 |
 | 1440×900 | 01-home-new | `.search-input input` | 1 | 예 |
 | 1440×900 | 01-home-new | `.hero-card` | 2 | 예 |
-| 1440×900 | 01-home-new | `.tile` | 2 | 예 |
+| 1440×900 | 01-home-new | `.tile` | 4 | 예 |
 | 1440×900 | 03-find | `.bottom-actions .btn` | 1 | 예 |
 | 1440×900 | 04-results | `.cond-btn` | 2 | 예 |
 | 1440×900 | 04-results | `.toolbar .seg` | 1 | 예 |
 | 1440×900 | 04-results | `aside .filter-group` | 3 | 예 |
 | 1440×900 | 05-detail | `.bottom-actions .btn` | 2 | 예 |
 | 1440×900 | 05-detail | `.core-kv .kv` | 4 | 예 |
-| 1440×900 | 08-scan | `.camera-box` | 1 | 예 |
+| 1440×900 | 08-scan | `.scan-stage` | 1 | 예 |
 | 1440×900 | 08-scan | `.btn-primary` | 1 | 예 |
 | 1440×900 | 10-inventory | `.stats` | 1 | 예 |
 | 1440×900 | 10-inventory | `.seg` | 1 | 예 |

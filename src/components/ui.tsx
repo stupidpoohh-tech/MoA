@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Camera, CircleAlert, Info, Search, TriangleAlert, X } from 'lucide-react';
+import { ArrowLeft, Camera, CalendarDays, CircleAlert, House, Info, Search, TriangleAlert, X } from 'lucide-react';
+import { formatKo } from '../logic/dates';
 
-export function TopBar({ title, back = true, right }: { title: string; back?: boolean | string; right?: ReactNode }) {
+export function TopBar({ title, back = true, right, home }: { title: string; back?: boolean | string; right?: ReactNode; home?: boolean }) {
   const nav = useNavigate();
   return (
     <header className="topbar">
@@ -14,6 +15,7 @@ export function TopBar({ title, back = true, right }: { title: string; back?: bo
         )}
         <h1 style={back ? undefined : { paddingLeft: 8 }}>{title}</h1>
         {right}
+        {home && <Link to="/" className="icon-btn" aria-label="홈으로"><House size={23} /></Link>}
       </div>
     </header>
   );
@@ -42,7 +44,7 @@ export function SearchInput({ value, onChange, placeholder, onSubmit, onCamera, 
         {value ? (
           <button type="button" className="icon-btn" aria-label="검색어 지우기" onClick={() => onChange('')}><X size={22} /></button>
         ) : onCamera ? (
-          <button type="button" className="icon-btn" aria-label="포장지 찍어서 찾기" onClick={onCamera}><Camera size={24} color="#216B45" /></button>
+          <button type="button" className="icon-btn cam" aria-label="포장지 찍어서 찾기" onClick={onCamera}><Camera size={23} /></button>
         ) : null}
       </div>
     </form>
@@ -174,5 +176,32 @@ export function AppliedChip({ children, onRemove }: { children: ReactNode; onRem
     <button type="button" className="chip applied" onClick={onRemove} aria-label={`필터 해제: ${typeof children === 'string' ? children : ''}`}>
       {children}<X size={18} aria-hidden />
     </button>
+  );
+}
+
+/** 숫자 + 단위: 숫자를 크게, 단위는 작게. 값이 없으면 '확인 필요' */
+export function Metric({ value, unit, pre, size, na = '확인 필요' }: { value: ReactNode; unit?: ReactNode; pre?: ReactNode; size?: 'sm' | 'md' | 'lg'; na?: string }) {
+  if (value == null || value === '') return <span className={`metric na ${size ?? ''}`}><b>{na}</b></span>;
+  return <span className={`metric ${size ?? ''}`}>{pre && <span>{pre}</span>}<b>{value}</b>{unit && <span>{unit}</span>}</span>;
+}
+
+/** 사진 자리: 출처가 확인된 사진이 있을 때만 이미지, 없으면 같은 비율의 아이콘 대체 이미지 */
+export function Photo({ src, alt = '', icon, size = 56, kind }: { src?: string; alt?: string; icon: ReactNode; size?: 40 | 48 | 56 | 64; kind?: 'pest' }) {
+  return (
+    <span className={`photo s${size} ${src ? '' : `fallback ${kind ?? ''}`}`} aria-hidden={src && alt ? undefined : true}>
+      {src ? <img src={src} alt={alt} loading="lazy" /> : icon}
+    </span>
+  );
+}
+
+/** 날짜 입력: 한국어 날짜로 보여 주고, 누르면 기기 날짜 선택기를 연다 */
+export function DateField({ value, onChange, min, max, label, placeholder = '날짜 고르기' }: { value: string; onChange: (v: string) => void; min?: string; max?: string; label: string; placeholder?: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  return (
+    <div className="date-field" onClick={() => { try { ref.current?.showPicker?.(); } catch { /* 지원하지 않는 브라우저 */ } }}>
+      <CalendarDays size={20} aria-hidden />
+      <span className={`val ${value ? '' : 'ph'}`} aria-hidden>{value ? formatKo(value, true) : placeholder}</span>
+      <input ref={ref} type="date" value={value} min={min} max={max} aria-label={label} onChange={(e) => onChange(e.target.value)} />
+    </div>
   );
 }
