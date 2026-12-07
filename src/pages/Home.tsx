@@ -22,12 +22,13 @@ export default function Home() {
   const returning = Boolean(last || recentCond);
 
   const brandPanel = (
-    <section className="brand-panel" aria-labelledby="home-title">
-      <h1 id="home-title" className="display">내 작물에 맞는 농약을 찾아보세요.</h1>
-      <p className="lead-text">검색부터 방제 기록까지, 한곳에서.</p>
-      <div style={{ marginTop: 16 }}>
-        <SearchInput value={q} onChange={setQ} onSubmit={submit} onCamera={() => nav('/scan')} placeholder="농약 이름, 성분, 병해충" label="농약 이름, 성분, 병해충으로 검색" />
+    <section className={`brand-panel ${returning ? 'is-returning' : 'is-new'}`} aria-labelledby="home-title">
+      <div className="home-intro">
+        <h1 id="home-title" className="display">{returning ? '농약 찾기' : '내 작물에 맞는 농약을 찾아보세요.'}</h1>
+        {!returning && <p className="lead-text">검색하고, 비교하고, 방제를 기록하세요.</p>}
       </div>
+      <div className="home-search-area">
+        <SearchInput value={q} onChange={setQ} onSubmit={submit} onCamera={() => nav('/scan')} placeholder="농약 이름, 성분, 병해충" label="농약 이름, 성분, 병해충으로 검색" />
       {prefs.recentQueries.length > 0 && !q && (
         <div className="chips" style={{ marginTop: 10 }} aria-label="최근 검색어">
           <span className="xs muted" style={{ alignSelf: 'center' }}>최근 검색</span>
@@ -36,10 +37,7 @@ export default function Home() {
           ))}
         </div>
       )}
-      <Link to="/moa" className="spectrum" style={{ textDecoration: 'none' }} aria-label={`작용기작 그룹 ${db.moaGroups.length}개 보기`}>
-        <span className="bar" aria-hidden>{db.moaGroups.map((g) => <i key={g.id} style={{ background: g.color }} />)}</span>
-        <span>작용기작 그룹 {db.moaGroups.length}개 · 색은 구분용</span>
-      </Link>
+      </div>
     </section>
   );
 
@@ -72,15 +70,15 @@ export default function Home() {
   );
 
   const actions = (
-    <div style={{ display: 'grid', gap: 8 }}>
+    <div className="home-actions">
       <Link to="/find" className="hero-card a">
         <span className="ic"><Search size={23} aria-hidden /></span>
-        <span><span className="t">내 작물에 맞는 약 찾기</span><span className="d">작물과 병해충을 고르면 등록 약제를 보여 드립니다</span></span>
+        <span><span className="t">내 작물에 맞는 약 찾기</span><span className="d">작물과 병해충으로 등록 약제 검색</span></span>
         <ChevronRight className="go" size={22} aria-hidden />
       </Link>
       <Link to={`/alternatives${recentCond ? qs(recentCond) : ''}`} className="hero-card b">
         <span className="ic"><ArrowLeftRight size={21} aria-hidden /></span>
-        <span><span className="t">지난번과 다른 약 찾기</span><span className="d">작용기작 그룹이 다른 약을 먼저 보여 드립니다</span></span>
+        <span><span className="t">지난번과 다른 약 찾기</span><span className="d">지난번에 쓴 약과 농약 계열 비교</span></span>
         <ChevronRight className="go chev" size={20} aria-hidden />
       </Link>
       <div className="tiles">
@@ -122,14 +120,11 @@ export default function Home() {
         <Link to="/more" className="btn btn-ghost btn-sm" style={{ borderColor: 'transparent' }}><BookOpen size={19} aria-hidden />이용 안내</Link>
       </div>
 
-      <div className="split home-split">
-        <div style={{ display: 'grid', gap: 20, alignContent: 'start' }}>
-          {brandPanel}
-          {returning && <div className="mobile-only" style={{ display: 'grid', gap: 10 }}>{recent}{lastSpray}</div>}
-          {actions}
-        </div>
-        <div style={{ display: 'grid', gap: 24, alignContent: 'start' }} className="home-right">
-          {returning && <div className="desktop-only" style={{ display: 'grid', gap: 10 }}><h2 className="h-sec">최근 방제</h2>{recent}{lastSpray}</div>}
+      <div className={`home-split home-layout ${returning ? 'returning' : 'new-user'}`}>
+        {brandPanel}
+        {returning && <section className="home-personal" aria-label="최근 농업 활동">{recent}{lastSpray}</section>}
+        {actions}
+        <div className="home-right">
           {manage}
           <p className="xs muted" style={{ margin: 0 }}>
             현재 DB: 작물 {db.crops.length}종 · 병해충 {db.targets.length}개 · 농약 {db.products.length}개. 정보 검색 서비스이며 처방이 아닙니다.

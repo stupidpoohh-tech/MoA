@@ -4,7 +4,7 @@ import { validateHarvestDate } from '../logic/harvest';
 import { DateField, WarningNotice } from './ui';
 
 /** 수확 예정일 입력: 달력 선택 또는 남은 일수 직접 입력 */
-export function DateSelector({ value, onChange }: { value: string | null; onChange: (iso: string | null) => void }) {
+export function DateSelector({ value, onChange, compactSummary = false }: { value: string | null; onChange: (iso: string | null) => void; compactSummary?: boolean }) {
   const today = todayISO();
   const [mode, setMode] = useState<'date' | 'days'>('date');
   const [date, setDate] = useState(value ?? '');
@@ -40,7 +40,7 @@ export function DateSelector({ value, onChange }: { value: string | null; onChan
         </label>
       )}
       {err ? <WarningNotice tone="danger">{err}</WarningNotice> : date ? (
-        <p className="small muted" style={{ margin: 0 }}><span className="num">{formatKo(date, true)} 수확 · D-{diffDays(today, date)}</span> · 오늘 {formatKo(today)}에 뿌린다고 가정하고 계산합니다.</p>
+        <p className="small muted" style={{ margin: 0 }}>{!compactSummary && <><span className="num">{formatKo(date, true)} 수확 · D-{diffDays(today, date)}</span> · </>}{compactSummary && mode === 'days' && <><span className="num">{formatKo(date, true)} 수확 예정</span> · </>}오늘 {formatKo(today)}에 뿌린다고 가정하고 계산합니다.</p>
       ) : null}
     </div>
   );

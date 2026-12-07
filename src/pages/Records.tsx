@@ -66,7 +66,7 @@ export default function Records() {
           {WD.map((w, i) => <div key={w} className={`wd ${i === 0 ? 'sun' : ''}`}>{w}</div>)}
           {cells.map((d, i) => d ? (
             <button key={d} className={`cal-day ${d === today ? 'today' : ''}`} aria-pressed={d === sel} onClick={() => set({ date: d })}
-              aria-label={`${formatKo(d)}${byDate.get(d) ? `, 기록 ${byDate.get(d)!.length}건` : ''}`}>
+              aria-current={d === today ? 'date' : undefined} aria-label={`${formatKo(d)}${d === today ? ', 오늘' : ''}${byDate.get(d) ? `, 기록 ${byDate.get(d)!.length}건` : ''}`}>
               <span className="num">{Number(d.slice(8))}</span>
               {byDate.get(d) && <span className="dots">{[...new Set(byDate.get(d)!.map((r) => groupOfPid(r.productId) ?? '?'))].slice(0, 3).map((gid) => <i key={gid} style={{ background: getGroup(gid)?.color ?? '#8a948d' }} />)}</span>}
             </button>
@@ -94,6 +94,38 @@ export default function Records() {
     </div>
   );
 
+  const flow = chains.size > 0 ? (
+    <section className="section records-flow" aria-labelledby="flow-title">
+      <div className="section-head" style={{ marginBottom: 4 }}><h2 id="flow-title" className="h-sec">작용기작 사용 흐름</h2></div>
+      <p className="small muted" style={{ margin: '0 0 10px' }}>작물·구역·병해충·시즌이 같은 기록을 날짜순으로 이었습니다.</p>
+      {[...chains.entries()].map(([k, list]) => {
+        const [c, fld, tg, ss] = k.split('|');
+        let streak = 1; let maxStreak = 1;
+        for (let i = 1; i < list.length; i++) { const g = groupOfPid(list[i].productId); if (g && g === groupOfPid(list[i - 1].productId)) { streak++; maxStreak = Math.max(maxStreak, streak); } else streak = 1; }
+        return (
+          <div key={k} className="flow-card">
+            <div className="ctx">{c} · {tg} <span>{fld ? `· ${fld}` : ''}{ss ? ` · ${ss}` : ''}</span></div>
+            <ol className="mflow" aria-label="날짜순 작용기작 그룹">
+              {list.map((r, i) => {
+                const p = getProduct(r.productId);
+                const same = i > 0 && groupOfPid(r.productId) && groupOfPid(r.productId) === groupOfPid(list[i - 1].productId);
+                return (
+                  <li key={r.id} className={same ? 'same' : ''} style={gvar(getGroup(groupOfPid(r.productId))?.color)}>
+                    <GroupNode product={p} />
+                    <span className="d num">{Number(r.date.slice(5, 7))}.{r.date.slice(8)}</span>
+                    <span className="p">{r.brandName}</span>
+                  </li>
+                );
+              })}
+            </ol>
+            {maxStreak > 1 && <div className="flow-note"><Repeat size={16} aria-hidden style={{ marginTop: 2, flex: 'none' }} /><span>{`같은 작용기작 그룹을 연속 ${maxStreak}회 기록했습니다.`}</span></div>}
+          </div>
+        );
+      })}
+      <p className="xs muted" style={{ marginTop: 8 }}>기록된 정보만으로 표시하며 실제 저항성 발생 여부를 진단하지 않습니다. 색은 그룹 구분용입니다.</p>
+    </section>
+  ) : null;
+
   return (
     <>
       <TopBar title="방제 기록" back={false} right={<Link className="btn btn-primary btn-sm" to={`/records/new${qs({ date: view === 'cal' ? sel : null })}`}><Plus size={18} aria-hidden />기록 추가</Link>} />
@@ -116,39 +148,13 @@ export default function Records() {
             </div>
             {applied.length > 0 && <div className="chips" style={{ marginTop: 10 }}>{applied.map((a) => <AppliedChip key={a.key} onRemove={() => set({ [a.key]: null })}>{a.label}</AppliedChip>)}</div>}
 
-            <section className="section" style={{ marginTop: 18 }} aria-labelledby="flow-title">
-              <div className="section-head" style={{ marginBottom: 4 }}><h2 id="flow-title" className="h-sec">작용기작 사용 흐름</h2></div>
-              <p className="small muted" style={{ margin: '0 0 10px' }}>작물·구역·병해충·시즌이 같은 기록을 날짜순으로 이었습니다.</p>
-              {[...chains.entries()].map(([k, list]) => {
-                const [c, fld, tg, ss] = k.split('|');
-                let streak = 1; let maxStreak = 1;
-                for (let i = 1; i < list.length; i++) { const g = groupOfPid(list[i].productId); if (g && g === groupOfPid(list[i - 1].productId)) { streak++; maxStreak = Math.max(maxStreak, streak); } else streak = 1; }
-                return (
-                  <div key={k} className="flow-card">
-                    <div className="ctx">{c} · {tg} <span>{fld ? `· ${fld}` : ''}{ss ? ` · ${ss}` : ''}</span></div>
-                    <ol className="mflow" aria-label="날짜순 작용기작 그룹">
-                      {list.map((r, i) => {
-                        const p = getProduct(r.productId);
-                        const same = i > 0 && groupOfPid(r.productId) && groupOfPid(r.productId) === groupOfPid(list[i - 1].productId);
-                        return (
-                          <li key={r.id} className={same ? 'same' : ''} style={gvar(getGroup(groupOfPid(r.productId))?.color)}>
-                            <GroupNode product={p} />
-                            <span className="d num">{Number(r.date.slice(5, 7))}.{r.date.slice(8)}</span>
-                            <span className="p">{r.brandName}</span>
-                          </li>
-                        );
-                      })}
-                    </ol>
-                    {maxStreak > 1 && <div className="flow-note"><Repeat size={16} aria-hidden style={{ marginTop: 2, flex: 'none' }} /><span>{`같은 작용기작 그룹을 연속 ${maxStreak}회 기록했습니다.`}</span></div>}
-                  </div>
-                );
-              })}
-              <p className="xs muted" style={{ marginTop: 8 }}>기록된 정보만으로 표시하며 실제 저항성 발생 여부를 진단하지 않습니다. 색은 그룹 구분용입니다.</p>
-            </section>
-
-            <div className="split" style={{ marginTop: 26 }}>
-              <div className={view === 'cal' ? '' : 'desktop-only'} style={{ minWidth: 0 }}>{calendar}</div>
-              <div className={view === 'list' ? '' : 'desktop-only'} style={{ minWidth: 0 }}>{listView}</div>
+            <div className="records-content">
+              {view === 'list' && flow}
+              <div className="split records-body">
+                <div className={view === 'cal' ? '' : 'desktop-only'} style={{ minWidth: 0 }}>{calendar}</div>
+                <div className={view === 'list' ? '' : 'desktop-only'} style={{ minWidth: 0 }}>{listView}</div>
+              </div>
+              {view === 'cal' && flow}
             </div>
 
             <div className="section">

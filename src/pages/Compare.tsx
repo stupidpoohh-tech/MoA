@@ -73,9 +73,9 @@ export default function Compare() {
       <div className="cmp-head" style={gvar(groupOf(p)?.color)}>
         <span className="who">{side === 'a' ? '첫 번째 농약' : '두 번째 농약'}</span>
         <Link to={`/product/${encodeURIComponent(p.id)}${qs({ crop, target })}`} className="nm">{p.brandName}</Link>
-        <span className="small muted">{p.itemName}</span>
+        <span className="small muted cmp-item">{p.itemName}</span>
         <GroupChip product={p} />
-        <span style={{ display: 'flex', gap: 14 }}>
+        <span className="cmp-actions">
           <button className="chg" onClick={() => setPicking(side)} aria-label={`${p.brandName} 다른 농약으로 바꾸기`}>바꾸기</button>
           <button className="chg" style={{ color: 'var(--text-2)' }} onClick={() => set({ [side]: null })} aria-label={`${p.brandName} 빼기`}>빼기</button>
         </span>

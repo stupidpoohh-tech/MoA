@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { CalendarDays, TriangleAlert } from 'lucide-react';
 import { registrationsFor } from '../data/repo';
 import { evaluateHarvest, harvestLabel, type HarvestStatus } from '../logic/harvest';
-import { diffDays, formatKo, todayISO } from '../logic/dates';
+import { diffDays, todayISO } from '../logic/dates';
 import { DateSelector } from '../components/DateSelector';
 import { HarvestLine } from '../components/harvest';
 import { CropPhoto, ProductRow } from '../components/product';
@@ -43,20 +43,20 @@ export default function Harvest() {
           </div>
         )}
 
-        <section className="section" style={{ marginTop: 20 }}>
+        <section className="section harvest-controls" style={{ marginTop: 20 }}>
           {valid ? (
             <div className="dday" aria-label={`수확까지 ${diffDays(today, valid)}일 남음`}>
               <div className="eyebrow" style={{ margin: 0 }}>수확까지</div>
               <div className="d num">D-{diffDays(today, valid)}</div>
-              <div className="when">{formatKo(valid, true).replace(/ \(.\)$/, '')} 예정</div>
+              <div className="when">수확 전 사용일수 비교</div>
             </div>
           ) : <h2 className="question">수확까지 며칠 남았나요?</h2>}
-          <DateSelector value={valid} onChange={(iso) => { set({ harvest: iso }); if (iso) store.setPrefs({ harvestDate: iso }); }} />
+          <DateSelector compactSummary value={valid} onChange={(iso) => { set({ harvest: iso }); if (iso) store.setPrefs({ harvestDate: iso }); }} />
         </section>
 
         {crop && target && valid && (
           <>
-            <div className="chips" style={{ marginTop: 24 }} aria-label="결과 거르기">
+            <div className="chips harvest-filters" aria-label="결과 거르기">
               <button type="button" className="chip" aria-pressed={!only} onClick={() => set({ only: null })}>전체 {items.length}</button>
               {ORDER.map((s) => {
                 const n = items.filter((x) => x.h.status === s).length;
@@ -82,7 +82,7 @@ export default function Harvest() {
             <section className="section">
               <div className="caution">
                 <h3><TriangleAlert size={22} aria-hidden />이렇게 계산했습니다</h3>
-                <p style={{ margin: 0 }}><b>오늘 {formatKo(today)}에 뿌린다고 가정</b>하고 수확 전 사용일수만 비교했습니다.</p>
+                <p style={{ margin: 0 }}>수확 전 사용일수만 비교한 결과입니다.</p>
                 <p className="small" style={{ margin: '6px 0 0' }}>조건을 충족해도 사용 가능하거나 안전하다는 뜻은 아닙니다. 최대 사용 횟수, 품종별 사용 제한, 희석배수, 주의사항을 함께 확인하고 라벨을 따라 주세요.</p>
               </div>
             </section>
